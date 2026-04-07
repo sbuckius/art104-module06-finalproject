@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MODULE 06 — Final Paper & Project Tool</title>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, query, where, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = {
+
+  apiKey: "AIzaSyBix5sbkEOv9xc2FekUbv51-629HbWb4Ac",
+
+  authDomain: "art104-finalproject-assignment.firebaseapp.com",
+
+  projectId: "art104-finalproject-assignment",
+
+  storageBucket: "art104-finalproject-assignment.firebasestorage.app",
+
+  messagingSenderId: "940128603328",
+
+  appId: "1:940128603328:web:fcea01a812b64835cdf125",
+
+  measurementId: "G-PD3QH2Z59Q"
+
+};
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+  window._fb = { db, doc, setDoc, getDoc, deleteDoc, collection, query, where, getDocs, onSnapshot };
+  window.dispatchEvent(new Event('firebase-ready'));
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+:root{
+  --maroon:#6B1A2A;--deep:#9C2A47;--mid:#C4567A;--light:#F5D6E0;--pale:#FDF0F3;
+  --cream:#FAF7F8;--border:#DEB8C5;--muted:#7A5060;--ink:#1C0A10;--white:#fff;
+  --digital:#B8003A;--mono-accent:#9C2A47;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Source Sans 3',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;}
+
+/* ── HEADER ── */
+.site-header{background:var(--maroon);color:var(--cream);padding:2rem 3rem 1.8rem;position:relative;overflow:hidden;}
+.site-header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(196,86,122,.08) 28px,rgba(196,86,122,.08) 29px),repeating-linear-gradient(90deg,transparent,transparent 28px,rgba(196,86,122,.08) 28px,rgba(196,86,122,.08) 29px);}
+.site-header .inner{position:relative;z-index:1;}
+.module-tag{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--light);margin-bottom:.4rem;}
+.site-header h1{font-family:'Source Serif 4',serif;font-size:2rem;font-weight:600;line-height:1.1;}
+.site-header p{font-size:.82rem;color:rgba(245,214,224,.75);margin-top:.45rem;font-style:italic;}
+.firebase-badge{position:absolute;top:1.2rem;right:2rem;z-index:2;font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:.25rem .75rem;color:var(--light);}
+.firebase-badge.connected{background:rgba(245,214,224,.2);color:#ffd0e0;}
+
+/* ── COLLAB / INFO BANNERS ── */
+.collab-banner{background:#f9f2f4;border-bottom:2px solid var(--border);padding:.75rem 3rem;}
+.collab-banner-inner{display:flex;gap:.9rem;align-items:flex-start;max-width:1040px;margin:0 auto;font-size:.78rem;color:var(--ink);line-height:1.55;}
+.collab-icon{font-size:1.3rem;flex-shrink:0;margin-top:.05rem;}
+.collab-banner strong{color:var(--maroon);}
+.collab-rule{display:inline-block;margin-top:.3rem;background:#fff8ee;border:1px solid var(--border);border-radius:4px;padding:.2rem .6rem;font-size:.72rem;color:var(--muted);}
+
+/* ── SETUP ── */
+.setup-panel{background:var(--pale);border-bottom:2px solid var(--border);padding:1.2rem 3rem;display:flex;gap:1.5rem;align-items:flex-end;flex-wrap:wrap;}
+.setup-panel label{display:block;font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--deep);margin-bottom:.3rem;}
+.setup-panel select,.setup-panel input[type="text"]{font-family:'Source Sans 3',sans-serif;font-size:.88rem;padding:.46rem .72rem;border:1.5px solid var(--border);border-radius:5px;background:white;color:var(--ink);min-width:175px;outline:none;transition:border-color .2s;}
+.setup-panel select:focus,.setup-panel input:focus{border-color:var(--deep);}
+.btn{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:.5rem 1rem;border:none;border-radius:5px;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:.4rem;}
+.btn-primary{background:var(--maroon);color:var(--cream);}
+.btn-primary:hover{background:var(--deep);}
+.btn-export{background:var(--deep);color:white;}
+.btn-export:hover{background:var(--maroon);}
+.btn-danger{background:#8b1a1a;color:white;font-size:.6rem;padding:.36rem .7rem;}
+.btn-danger:hover{background:#6b1010;}
+
+/* ── STATUS BAR ── */
+.status-bar{background:white;border-bottom:1px solid var(--pale);padding:.5rem 3rem;display:flex;gap:1.2rem;align-items:center;flex-wrap:wrap;font-size:.76rem;}
+.status-chip{background:var(--pale);border:1px solid var(--border);border-radius:20px;padding:.18rem .75rem;font-family:'IBM Plex Mono',monospace;font-size:.64rem;color:var(--maroon);}
+.status-chip.active{background:var(--maroon);color:var(--cream);border-color:var(--maroon);}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#aaa;display:inline-block;margin-right:.3rem;transition:background .3s;}
+.sync-dot.saving{background:#e09020;animation:pulse .8s infinite alternate;}
+.sync-dot.saved{background:#3a7a3a;}
+.sync-dot.error{background:#c02020;}
+@keyframes pulse{to{opacity:.35;}}
+
+/* ── TABS ── */
+.tab-bar{display:flex;gap:2px;border-bottom:2px solid var(--border);margin-bottom:0;padding:0 2.5rem;background:white;flex-wrap:wrap;}
+.tab-btn{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:.6rem 1.2rem;border:1px solid transparent;border-bottom:none;background:transparent;color:var(--muted);cursor:pointer;border-radius:5px 5px 0 0;transition:all .16s;position:relative;top:2px;}
+.tab-btn.active{background:var(--cream);border-color:var(--border);color:var(--maroon);font-weight:500;}
+.tab-btn:hover:not(.active){color:var(--deep);background:var(--pale);}
+.tab-btn.topics-tab{color:var(--digital);}
+.tab-btn.topics-tab.active{background:var(--pale);border-color:var(--border);color:var(--maroon);}
+
+/* ── TOPIC CARDS ── */
+.topic-card{border:1px solid var(--border);background:white;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+.topic-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:4px;background:repeating-linear-gradient(90deg,var(--maroon) 0,var(--maroon) 8px,transparent 8px,transparent 12px);}
+.topic-card-header{padding:1.2rem 1.3rem .8rem;border-bottom:1px solid var(--border);}
+.topic-num{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.18em;color:var(--digital);margin-bottom:.35rem;}
+.topic-title{font-family:'Source Serif 4',serif;font-size:1.05rem;font-weight:600;color:var(--maroon);margin-bottom:.4rem;line-height:1.3;}
+.topic-thesis{font-size:.78rem;color:var(--muted);font-style:italic;line-height:1.6;padding:.5rem .7rem;background:var(--pale);border-left:2px solid var(--mid);margin-top:.4rem;}
+.topic-body{padding:1rem 1.3rem 1.3rem;}
+.topic-artwork-block{background:#f5f0f3;border:1px solid var(--border);border-left:3px solid var(--digital);padding:.9rem 1rem;margin-bottom:1.1rem;}
+.topic-artwork-tag{font-family:'IBM Plex Mono',monospace;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--digital);margin-bottom:.5rem;}
+.topic-artwork-prompts{list-style:none;margin-top:.3rem;}
+.topic-artwork-prompts li{font-size:.76rem;color:var(--muted);font-style:italic;line-height:1.5;padding:.18rem 0 .18rem 1.1rem;position:relative;}
+.topic-artwork-prompts li::before{content:'//';position:absolute;left:0;font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--digital);font-style:normal;top:.25rem;}
+.idea-entry{margin-bottom:1.1rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.idea-entry:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.idea-entry-tag{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:var(--deep);margin-bottom:.3rem;}
+.idea-entry-title{font-size:.88rem;font-weight:600;color:var(--ink);margin-bottom:.4rem;}
+.idea-artwork-line{font-size:.78rem;color:var(--ink);font-style:italic;margin:.3rem 0 .5rem .9rem;display:flex;align-items:baseline;gap:.4rem;}
+.idea-artwork-line .arrow{font-family:'IBM Plex Mono',monospace;font-size:.68rem;color:var(--mid);font-style:normal;}
+.idea-artwork-line .fill{color:var(--muted);}
+.idea-sub-list{list-style:none;margin:.2rem 0 .3rem 1.2rem;}
+.idea-sub-list li{font-size:.76rem;color:var(--muted);line-height:1.55;padding:.2rem 0 .2rem 1rem;position:relative;border-bottom:1px dotted var(--border);}
+.idea-sub-list li:last-child{border-bottom:none;}
+.idea-sub-list li::before{content:'·';position:absolute;left:0;color:var(--mid);}
+.idea-sub-list li strong{color:var(--ink);font-weight:600;}
+.idea-hint{font-size:.73rem;color:var(--muted);font-style:italic;line-height:1.6;margin:.4rem 0 0 1.2rem;padding:.35rem .6rem;border-left:2px solid var(--border);}
+.more-topics-block{border:1px solid var(--border);border-top:2px solid var(--ink);padding:1rem 1.3rem;margin-top:.5rem;background:white;}
+.more-topics-tag{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.18em;color:var(--digital);margin-bottom:.6rem;}
+.more-topics-list{list-style:none;}
+.more-topics-list li{font-size:.8rem;color:var(--muted);line-height:1.55;padding:.28rem 0 .28rem 1.1rem;position:relative;border-bottom:1px dotted var(--border);}
+.more-topics-list li:last-child{border-bottom:none;}
+.more-topics-list li::before{content:'—';position:absolute;left:0;font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--mid);}
+
+/* ── INLINE HINT ── */
+.inline-hint{background:#fff8fb;border:1px solid var(--border);border-left:3px solid var(--mid);border-radius:0 5px 5px 0;padding:.65rem .9rem;margin:.5rem 0 .7rem;}
+.inline-hint summary{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--deep);cursor:pointer;list-style:none;display:flex;align-items:center;gap:.4rem;}
+.inline-hint summary::before{content:'\25b8';}
+details[open] .inline-hint summary::before{content:'\25be';}
+.inline-hint .hint-body{font-size:.75rem;color:var(--muted);line-height:1.6;margin-top:.5rem;}
+.inline-hint .hint-body ul{margin:.35rem 0 0 1rem;}
+.inline-hint .hint-body li{margin-bottom:.25rem;}
+.hint-artist{font-style:normal;color:var(--deep);font-weight:600;}
+
+/* ── MAIN ── */
+.main-content{max-width:1040px;margin:0 auto;padding:2rem 2.5rem 5rem;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+#no-group-msg{text-align:center;padding:5rem 2rem;color:var(--muted);}
+#no-group-msg h2{font-family:'Source Serif 4',serif;font-size:1.5rem;margin-bottom:.5rem;color:var(--maroon);}
+
+/* ── SECTION CARDS ── */
+.section-card{background:white;border:1.5px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:1.8rem;box-shadow:0 2px 12px rgba(107,26,42,.07);}
+.section-header{background:var(--maroon);color:var(--cream);padding:.85rem 1.4rem;display:flex;justify-content:space-between;align-items:center;}
+.section-header h2{font-family:'Source Serif 4',serif;font-size:1rem;font-weight:600;}
+.section-header .pts{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--light);letter-spacing:.1em;}
+.section-subheader{padding:.5rem 1.4rem;background:var(--pale);font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);border-bottom:1px solid var(--border);}
+.section-body{padding:1.4rem;}
+
+/* ── PROCESS BLOCK ── */
+.process-block{background:#fff8fb;border:1px solid var(--border);border-left:4px solid var(--digital);border-radius:0 6px 6px 0;padding:1rem 1.2rem;margin:1rem 0;}
+.process-tag{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--digital);margin-bottom:.5rem;}
+.process-block p{font-size:.8rem;color:var(--muted);line-height:1.6;font-style:italic;}
+.process-block ul{list-style:none;margin-top:.5rem;}
+.process-block li{font-size:.78rem;color:var(--ink);line-height:1.6;padding-left:1.1rem;position:relative;margin-bottom:.25rem;}
+.process-block li::before{content:'//';position:absolute;left:0;font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--digital);top:.05rem;}
+
+/* ── GROUP NOTE ── */
+.group-note{background:var(--pale);border:1px solid var(--border);padding:.7rem .95rem;margin:.75rem 0;display:flex;gap:.7rem;align-items:flex-start;border-radius:5px;}
+.group-note-icon{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--mid);white-space:nowrap;padding-top:2px;background:var(--light);border-radius:3px;padding:.15rem .4rem;}
+.group-note p{font-size:.77rem;color:var(--ink);line-height:1.6;}
+.group-note strong{color:var(--maroon);}
+
+/* ── FIELDS ── */
+.field-group{margin-bottom:1.3rem;}
+.field-label{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);margin-bottom:.3rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
+.pts-tag{color:var(--mid);font-size:.58rem;}
+.field-desc{font-size:.76rem;color:var(--muted);margin-bottom:.45rem;font-style:italic;line-height:1.5;}
+textarea{width:100%;font-family:'Source Sans 3',sans-serif;font-size:.86rem;line-height:1.65;padding:.6rem .8rem;border:1.5px solid #e8d8dd;border-radius:5px;background:#fafaf8;color:var(--ink);resize:vertical;min-height:80px;outline:none;transition:border-color .2s;}
+textarea:focus{border-color:var(--mid);background:white;}
+input.short-text{font-family:'Source Sans 3',sans-serif;font-size:.86rem;padding:.46rem .72rem;border:1.5px solid #e8d8dd;border-radius:5px;background:#fafaf8;color:var(--ink);width:100%;outline:none;transition:border-color .2s;}
+input.short-text:focus{border-color:var(--mid);background:white;}
+
+/* ── OWNER / RESPONDENT ── */
+.respondent-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem;}
+.respondent-row label{font-family:'IBM Plex Mono',monospace;font-size:.56rem;text-transform:uppercase;letter-spacing:.12em;color:var(--maroon);white-space:nowrap;background:var(--pale);border:1px solid var(--border);border-radius:3px;padding:.15rem .45rem;}
+.respondent-input{font-family:'Source Sans 3',sans-serif;font-size:.78rem;padding:.24rem .52rem;border:1px solid var(--border);border-radius:3px;background:#fdf4f6;color:var(--ink);width:200px;outline:none;transition:all .2s;}
+.respondent-input:focus{border-color:var(--mid);background:white;}
+.field-owner{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem;}
+.field-owner>label{font-family:'IBM Plex Mono',monospace;font-size:.56rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mid);white-space:nowrap;}
+.owner-input{font-family:'Source Sans 3',sans-serif;font-size:.8rem;padding:.26rem .52rem;border:1px dashed var(--border);border-radius:3px;background:#fdf4f6;color:var(--ink);width:200px;outline:none;transition:all .2s;}
+.owner-input:focus{border-color:var(--deep);border-style:solid;background:white;}
+
+/* ── NOTICE / CALLOUT ── */
+.notice{background:#fdf4f6;border-left:3px solid var(--mid);padding:.6rem .85rem;font-size:.76rem;color:var(--muted);border-radius:0 4px 4px 0;margin-bottom:1rem;font-style:italic;}
+.ai-proof-notice{background:#fff3e8;border-left:3px solid #b85a00;padding:.7rem .9rem;font-size:.76rem;color:#5a3000;border-radius:0 5px 5px 0;margin:.75rem 0;}
+.ai-proof-notice strong{color:#8b3a00;}
+
+/* ── PROCESS LOG ── */
+.log-card{background:#fff8fb;border:1px solid var(--border);border-radius:7px;padding:1.1rem;margin-bottom:1rem;}
+.log-card-title{font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--digital);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem;}
+.log-card-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── SKETCH GALLERY ── */
+.sketch-gallery{border:2px solid var(--border);border-radius:9px;padding:1.2rem;background:#fdf4f6;margin-top:.5rem;}
+.sketch-gallery-title{font-family:'Source Serif 4',serif;font-size:.95rem;color:var(--maroon);margin-bottom:.3rem;}
+.sketch-gallery-desc{font-size:.74rem;color:var(--muted);font-style:italic;margin-bottom:.9rem;}
+.sketch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:.75rem;margin-bottom:.8rem;}
+.sketch-card{border-radius:7px;overflow:hidden;border:1.5px solid var(--border);background:white;display:flex;flex-direction:column;}
+.sketch-card .sketch-img-wrap{aspect-ratio:4/3;background:var(--pale);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.sketch-card .sketch-img-wrap img{width:100%;height:100%;object-fit:cover;}
+.sketch-card .sketch-meta{padding:.4rem .5rem;display:flex;flex-direction:column;gap:.22rem;}
+.sketch-card .sketch-meta input{font-family:'Source Sans 3',sans-serif;font-size:.68rem;padding:.18rem .38rem;border:1px solid var(--border);border-radius:3px;background:#fafaf8;color:var(--ink);outline:none;}
+.sketch-card .sketch-del{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;background:#fee8ee;color:var(--maroon);border:none;padding:.2rem;cursor:pointer;border-top:1px solid var(--border);}
+.sketch-uploading-card{border-radius:7px;border:1.5px dashed var(--border);background:var(--pale);aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--mid);animation:pulse .8s infinite alternate;}
+.add-row-btn{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .7rem;border:1px dashed var(--border);border-radius:4px;background:transparent;color:var(--deep);cursor:pointer;margin-top:.4rem;transition:all .18s;}
+.add-row-btn:hover{background:var(--pale);}
+.remove-row-btn{font-size:.65rem;padding:.26rem .42rem;background:transparent;border:1px solid #ddd;border-radius:3px;cursor:pointer;color:#aaa;margin-top:.4rem;flex-shrink:0;}
+.remove-row-btn:hover{background:#fee;color:#c00;border-color:#fcc;}
+
+/* ── IMAGE UPLOAD ── */
+.img-upload-section{margin-top:.7rem;border:1.5px dashed var(--border);border-radius:7px;padding:.9rem;background:#fdf4f6;}
+.img-upload-section .img-label{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem;}
+.img-upload-section .img-label span{background:var(--pale);border-radius:3px;padding:.1rem .4rem;font-size:.55rem;}
+.img-upload-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:.55rem;margin-bottom:.5rem;}
+.img-thumb{position:relative;aspect-ratio:1;border-radius:5px;overflow:hidden;border:1.5px solid var(--border);background:var(--pale);display:flex;align-items:center;justify-content:center;}
+.img-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.img-thumb .img-del{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.5);border:none;border-radius:3px;color:white;font-size:.62rem;padding:.12rem .3rem;cursor:pointer;opacity:0;transition:opacity .16s;}
+.img-thumb:hover .img-del{opacity:1;}
+.img-thumb .img-uploading{position:absolute;inset:0;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:.52rem;color:var(--maroon);}
+.img-file-input{display:none;}
+.img-caption-row{display:flex;gap:.4rem;margin-top:.28rem;font-size:.7rem;}
+.img-caption-row input{font-family:'Source Sans 3',sans-serif;font-size:.7rem;padding:.22rem .48rem;border:1px solid var(--border);border-radius:3px;background:white;width:100%;outline:none;color:var(--ink);}
+.img-count-bar{font-family:'IBM Plex Mono',monospace;font-size:.56rem;color:var(--muted);letter-spacing:.08em;text-align:right;margin-top:.25rem;}
+
+/* ── DIVIDER ── */
+.art-divider{display:flex;align-items:center;gap:1rem;margin:2rem 0;}
+.art-divider-line{flex:1;height:3px;background:linear-gradient(to right,var(--maroon),var(--mid));border-radius:2px;}
+.art-divider-label{font-family:'IBM Plex Mono',monospace;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--maroon);white-space:nowrap;background:var(--pale);border:2px solid var(--border);border-radius:20px;padding:.32rem 1rem;font-weight:500;}
+
+/* ── EXPORT BAR ── */
+.export-bar{position:sticky;bottom:0;background:var(--maroon);padding:.7rem 3rem;display:flex;gap:.8rem;align-items:center;justify-content:flex-end;border-top:2px solid var(--deep);z-index:100;}
+.export-bar>span{font-family:'IBM Plex Mono',monospace;font-size:.66rem;color:var(--light);letter-spacing:.1em;flex:1;}
+
+/* ── PRES MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(28,10,16,.88);z-index:300;overflow-y:auto;padding:2rem 1rem;display:none;}
+.modal-box{max-width:520px;margin:0 auto;background:white;border-radius:12px;overflow:hidden;box-shadow:0 16px 60px rgba(0,0,0,.4);}
+.modal-header{background:var(--maroon);color:var(--cream);padding:1.2rem 1.8rem;display:flex;justify-content:space-between;align-items:center;}
+.modal-header h2{font-family:'Source Serif 4',serif;font-size:1.15rem;font-weight:600;}
+.modal-close{background:rgba(255,255,255,.15);border:none;color:var(--cream);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:1rem;}
+.modal-body{padding:1.6rem;}
+
+/* ── PW MODAL ── */
+.config-overlay{position:fixed;inset:0;background:rgba(28,10,16,.85);z-index:400;display:none;align-items:center;justify-content:center;padding:1rem;}
+.config-box{background:white;border-radius:10px;padding:2rem;max-width:380px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,.35);}
+.config-box h2{font-family:'Source Serif 4',serif;color:var(--maroon);margin-bottom:.5rem;}
+.config-box p{font-size:.8rem;color:var(--muted);margin-bottom:1.1rem;line-height:1.6;}
+.config-field{margin-bottom:.85rem;}
+.config-field label{display:block;font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);margin-bottom:.28rem;}
+.config-field input{font-family:'IBM Plex Mono',monospace;font-size:.8rem;padding:.48rem .7rem;border:1.5px solid var(--border);border-radius:5px;background:#fafaf8;color:var(--ink);width:100%;outline:none;}
+@keyframes shake{0%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}100%{transform:translateX(0)}}
+
+/* ── DUE DATE ── */
+.due-date-row{display:flex;align-items:center;gap:.6rem;margin-top:.5rem;flex-wrap:wrap;}
+.due-date-row label{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);white-space:nowrap;}
+.due-date-input{font-family:'IBM Plex Mono',monospace;font-size:.76rem;padding:.3rem .62rem;border:1.5px solid var(--border);border-radius:4px;background:#fdf4f6;color:var(--ink);outline:none;transition:border-color .2s;cursor:pointer;}
+.due-date-input:focus{border-color:var(--maroon);}
+.due-badge{display:inline-flex;align-items:center;gap:.3rem;font-family:'IBM Plex Mono',monospace;font-size:.6rem;border-radius:12px;padding:.16rem .6rem;}
+.due-badge.no-date{background:var(--pale);border:1px solid var(--border);color:var(--muted);}
+.due-badge.overdue{background:#fee8e8;border:1px solid #e08080;color:#a02020;}
+.due-badge.done{background:#d0f0e8;border:1.5px solid #1a8a6e;color:#1a5c40;font-weight:600;}
+.done-toggle{display:inline-flex;align-items:center;gap:.32rem;font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--maroon);cursor:pointer;user-select:none;background:var(--pale);border:1px solid var(--border);border-radius:12px;padding:.18rem .65rem;transition:all .18s;}
+.done-toggle:hover{background:var(--light);}
+.done-toggle input[type="checkbox"]{width:12px;height:12px;accent-color:var(--maroon);cursor:pointer;}
+.done-toggle.is-done{background:#d0f0e8;border-color:#1a8a6e;color:#1a5c40;font-weight:600;}
+
+/* ── TEAM PANEL ── */
+.team-panel{background:white;border:1.5px solid var(--border);border-radius:9px;padding:1.3rem;margin-bottom:1.7rem;box-shadow:0 2px 12px rgba(107,26,42,.07);}
+.team-panel h3{font-family:'Source Serif 4',serif;font-size:1rem;margin-bottom:.9rem;color:var(--maroon);}
+.team-grid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;}
+.team-member-row{display:flex;flex-direction:column;gap:.28rem;}
+.team-member-row label{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--deep);}
+
+/* ── CONTEXT BOX ── */
+.ctx-box{background:#fff8fb;border:1px solid var(--border);border-left:4px solid var(--mid);border-radius:0 6px 6px 0;padding:.65rem .95rem;margin-bottom:.8rem;font-size:.74rem;color:var(--muted);line-height:1.6;}
+.ctx-box summary{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--deep);cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;gap:.4rem;}
+.ctx-box summary::before{content:'\25b8';}
+details[open] .ctx-box summary::before{content:'\25be';}
+.ctx-box p,.ctx-box ul{margin-top:.5rem;}
+.ctx-box li{margin-bottom:.2rem;}
+.ctx-box a{color:var(--mid);text-decoration:underline;}
+
+/* ── BODY PARAGRAPH BUILDER ── */
+.body-para-block{border:1px solid var(--border);border-radius:7px;padding:1.1rem;margin-bottom:1rem;background:#fdfbfb;}
+.body-para-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;border-bottom:1px solid var(--border);padding-bottom:.5rem;}
+.body-para-header h4{font-family:'Source Serif 4',serif;font-size:.95rem;color:var(--maroon);}
+
+/* ── SOURCE DISCOVERY NOTE ── */
+.source-discovery{background:#fff3f0;border:1px solid #f0c0b0;border-radius:5px;padding:.6rem .85rem;margin-top:.5rem;}
+.source-discovery label{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:#8b4020;display:block;margin-bottom:.28rem;}
+.source-discovery input{font-family:'Source Sans 3',sans-serif;font-size:.82rem;padding:.38rem .6rem;border:1px solid #f0c0b0;border-radius:4px;background:white;color:var(--ink);width:100%;outline:none;}
+.source-discovery input:focus{border-color:#c06040;}
+
+@media print{
+  body{background:white;}
+  .site-header{background:var(--maroon)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:1rem;}
+  .setup-panel,.status-bar,.tab-bar,.export-bar,.collab-banner,.modal-overlay,.config-overlay,.add-row-btn,.remove-row-btn,.img-del,.sketch-del,.btn,.ctx-box,details,.due-date-row{display:none!important;}
+  .tab-panel{display:block!important;}
+  .main-content{padding:.5rem;max-width:100%;}
+  .section-card{break-inside:avoid;border:1px solid #ccc;margin-bottom:1rem;box-shadow:none;}
+  .section-header{background:var(--maroon)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD MODAL -->
+<div class="config-overlay" id="pw-overlay" style="display:none;">
+  <div class="config-box">
+    <h2>&#128274; Confirm Reset</h2>
+    <p>Enter your group password to permanently clear all data for <strong id="pw-group-label">this group</strong>.</p>
+    <div class="config-field">
+      <label>Group Password</label>
+      <input type="password" id="pw-input" placeholder="Enter password…" onkeydown="if(event.key==='Enter')submitClear()" autocomplete="off">
+    </div>
+    <div id="pw-error" style="color:#b83232;font-family:'IBM Plex Mono',monospace;font-size:.66rem;min-height:1.2rem;margin-bottom:.55rem;"></div>
+    <div style="display:flex;gap:.7rem;justify-content:flex-end;">
+      <button class="btn" style="background:#ddd;color:var(--ink);" onclick="closePwModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="submitClear()">Reset Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="site-header">
+  <div class="inner">
+    <div class="module-tag">Art 104 · Module 06 · Final Project</div>
+    <h1>Final Paper &amp; Project:<br>Speculative Artwork as Argument</h1>
+    <p>Group tool — select your group, fill in sections, upload sketches &amp; process artifacts, and export your presentation.</p>
+  </div>
+  <div class="firebase-badge" id="firebase-badge">&#9899; Connecting…</div>
+</div>
+
+<!-- COLLAB BANNER -->
+<div class="collab-banner">
+  <div class="collab-banner-inner">
+    <span class="collab-icon">&#128101;</span>
+    <div>
+      <strong>Multiple people can work at the same time</strong> — each field saves independently. Teammates typing in <em>different</em> fields will never overwrite each other.
+      <span class="collab-rule">&#9888; One rule: only one person types in the <em>same</em> field at a time. Last to stop typing wins.</span>
+    </div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div class="setup-panel">
+  <div>
+    <label for="group-select">Select Your Group</label>
+    <select id="group-select">
+      <option value="">— choose group —</option>
+      <option value="1">Group 1</option><option value="2">Group 2</option><option value="3">Group 3</option>
+      <option value="4">Group 4</option><option value="5">Group 5</option><option value="6">Group 6</option>
+      <option value="7">Group 7</option><option value="8">Group 8</option><option value="9">Group 9</option>
+      <option value="10">Group 10</option>
+    </select>
+  </div>
+  <div>
+    <label for="group-name-input">Group Name (optional)</label>
+    <input type="text" id="group-name-input" data-field-id="group-name-input" placeholder="e.g. The Elegy Collective" maxlength="60" oninput="saveField('group-name-input',this.value)">
+  </div>
+  <button class="btn btn-primary" onclick="loadGroup()">Load Group</button>
+  <button class="btn btn-danger" onclick="confirmClear()">Clear Group Data</button>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar" id="status-bar" style="display:none;">
+  <span id="status-group-name" class="status-chip active"></span>
+  <span><span class="sync-dot" id="sync-dot"></span><span id="sync-status">—</span></span>
+  <span style="color:#bbb;font-size:.7rem;margin-left:auto;">&#9729; Synced with Firebase</span>
+</div>
+
+<!-- TABS -->
+<div id="tab-bar-wrap" style="display:none;">
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('team',this)">Team &amp; Setup</button>
+    <button class="tab-btn topics-tab" onclick="switchTab('topics',this)">&#9670; Topic Ideas</button>
+    <button class="tab-btn" onclick="switchTab('proposal',this)">P1 · Proposal</button>
+    <button class="tab-btn" onclick="switchTab('outline',this)">P2 · Outline</button>
+    <button class="tab-btn" onclick="switchTab('draft',this)">P3 · Draft</button>
+    <button class="tab-btn" onclick="switchTab('paper',this)">Final Paper</button>
+    <button class="tab-btn" onclick="switchTab('process',this)">Process &amp; Artifacts</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content" id="main-content">
+  <div id="no-group-msg">
+    <h2>Select a Group to Begin</h2>
+    <p>Choose your group number above and click "Load Group" to start. All changes sync live to Firebase.</p>
+  </div>
+  <div id="assignment-form" style="display:none;">
+
+    <!-- ══ TAB: TOPICS ══ -->
+    <div class="tab-panel" id="tab-topics">
+      <div class="section-card" style="margin-top:1.5rem;">
+        <div class="section-header"><h2>Topic Ideas &amp; Examples</h2><span class="pts">Reference — browse before writing</span></div>
+        <div class="section-subheader">All three detailed topics + more possibilities · Each shows thesis, artwork prompts, ideas, and artist/article hints</div>
+        <div class="section-body">
+          <div class="notice">These are starting points, not requirements. Use them for inspiration. The inline hints in the <strong>Final Paper</strong> tab also show topic-specific suggestions as you write each paragraph.</div>
+
+          <!-- TOPIC 01 -->
+          <div class="topic-card">
+            <div class="topic-card-header">
+              <div class="topic-num">TOPIC 01 — HUMAN / IDENTITY / SELF</div>
+              <div class="topic-title">Communication Technologies &amp; the Fractured Self</div>
+              <div class="topic-thesis">Possible thesis: Digital communication in today's digital age has altered how humans communicate to the point that it results in forms of communication outside of traditional verbal and nonverbal communication. Artists grapple with these ideas in many ways. My speculative artwork shows how people develop multiple selves, communicate online, and use visual forms of communication more.</div>
+            </div>
+            <div class="topic-body">
+              <div class="topic-artwork-block">
+                <div class="topic-artwork-tag">// Speculative Artwork Description — answer these before developing ideas</div>
+                <ul class="topic-artwork-prompts">
+                  <li>What does it look like? Describe its visual and aesthetic qualities.</li>
+                  <li>What technologies does it use? (AR/VR, AI, sensors, generative systems, video, interactive installation…)</li>
+                  <li>How does it work technically and experientially?</li>
+                  <li>How do users encounter or interact with it?</li>
+                </ul>
+              </div>
+              <div class="idea-entry">
+                <div class="idea-entry-tag">// IDEA 1</div>
+                <div class="idea-entry-title">People develop multiple selves.</div>
+                <div class="idea-artwork-line"><span class="arrow">→</span><span>My artwork shows this in this way: <span class="fill">_______________________________________________</span></span></div>
+                <ul class="idea-sub-list">
+                  <li><strong>Discussion of your proposed artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant article:</strong> (include details here)</li>
+                  <li><strong>Personal reflection</strong> (attributed): (include details here)</li>
+                </ul>
+                <div class="idea-hint">Consider: social media platforms incentivize crafted personas — people present different versions of themselves on Instagram vs. LinkedIn vs. anonymous forums. Artists like <span class="hint-artist">Hito Steyerl</span> and <span class="hint-artist">Cao Fei</span> explore constructed online identities as a form of labor or performance.</div>
+              </div>
+              <div class="idea-entry">
+                <div class="idea-entry-tag">// IDEA 2</div>
+                <div class="idea-entry-title">People only communicate online.</div>
+                <div class="idea-artwork-line"><span class="arrow">→</span><span>My artwork shows this in this way: <span class="fill">_______________________________________________</span></span></div>
+                <ul class="idea-sub-list">
+                  <li><strong>Discussion of your proposed artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant article:</strong> (include details here)</li>
+                  <li><strong>Personal reflection</strong> (attributed): (include details here)</li>
+                </ul>
+                <div class="idea-hint">Consider: text, emoji, and memes have replaced real-time conversation. Artworks by <span class="hint-artist">Martine Syms</span> examine how identity is encoded in digital communication styles.</div>
+              </div>
+              <div class="idea-entry">
+                <div class="idea-entry-tag">// IDEA 3</div>
+                <div class="idea-entry-title">People use visual forms of communication more.</div>
+                <div class="idea-artwork-line"><span class="arrow">→</span><span>My artwork shows this in this way: <span class="fill">_______________________________________________</span></span></div>
+                <ul class="idea-sub-list">
+                  <li><strong>Discussion of your proposed artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant article:</strong> (include details here)</li>
+                  <li><strong>Personal reflection</strong> (attributed): (include details here)</li>
+                </ul>
+                <div class="idea-hint">Consider: the rise of image-first communication — memes, reaction GIFs, TikTok. Artists like <span class="hint-artist">Paul Soulellis</span> archive internet vernacular as cultural evidence.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOPIC 02 -->
+          <div class="topic-card">
+            <div class="topic-card-header">
+              <div class="topic-num">TOPIC 02 — REALITY</div>
+              <div class="topic-title">Video Games, Simulation &amp; Speculative Identity</div>
+              <div class="topic-thesis">Possible thesis: Video game play encourages and invites people to create their own realities and identities in a way that allows them to explore speculative selves, and this is expressed through my speculative artwork in three ways.</div>
+            </div>
+            <div class="topic-body">
+              <div class="topic-artwork-block">
+                <div class="topic-artwork-tag">// Speculative Artwork Description — answer these before developing ideas</div>
+                <ul class="topic-artwork-prompts">
+                  <li>What does it look like? Describe its visual and aesthetic qualities.</li>
+                  <li>What technologies does it use?</li>
+                  <li>How does it work technically and experientially?</li>
+                  <li>How do users encounter or interact with it?</li>
+                </ul>
+              </div>
+              <div class="idea-entry">
+                <div class="idea-entry-tag">// IDEA 1</div>
+                <div class="idea-entry-title">Video games invite identity exploration.</div>
+                <div class="idea-artwork-line"><span class="arrow">→</span><span>My artwork shows this in this way: <span class="fill">_______________________________________________</span></span></div>
+                <ul class="idea-sub-list">
+                  <li><strong>Discussion of your proposed artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant article:</strong> (include details here)</li>
+                  <li><strong>Personal reflection</strong> (attributed): (include details here)</li>
+                </ul>
+                <div class="idea-hint">Consider: character creation in games like The Sims, Baldur's Gate 3, or Animal Crossing allows players to experiment with gender, race, and body. Artists like <span class="hint-artist">Gazira Babeli</span> work entirely within virtual environments.</div>
+              </div>
+              <div class="idea-entry">
+                <div class="idea-entry-tag">// IDEA 2</div>
+                <div class="idea-entry-title">Video games invite exploration of speculative worlds that allows people to simulate alternative lives.</div>
+                <div class="idea-artwork-line"><span class="arrow">→</span><span>My artwork shows this in this way: <span class="fill">_______________________________________________</span></span></div>
+                <ul class="idea-sub-list">
+                  <li><strong>Discussion of your proposed artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant article:</strong> (include details here)</li>
+                  <li><strong>Personal reflection</strong> (attributed): (include details here)</li>
+                </ul>
+                <div class="idea-hint">Consider: open-world games simulate ecologies, economies, and politics. Games like Dwarf Fortress or Minecraft become spaces for genuine social and emotional experience.</div>
+              </div>
+              <div class="idea-entry">
+                <div class="idea-entry-tag">// IDEA 3</div>
+                <div class="idea-entry-title">Video games simulate alternate realities that become a space where reality can be questioned.</div>
+                <div class="idea-artwork-line"><span class="arrow">→</span><span>My artwork shows this in this way: <span class="fill">_______________________________________________</span></span></div>
+                <ul class="idea-sub-list">
+                  <li><strong>Discussion of your proposed artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant article:</strong> (include details here)</li>
+                  <li><strong>Personal reflection</strong> (attributed): (include details here)</li>
+                </ul>
+                <div class="idea-hint">Consider: gamification of work, dating apps, and social media creates feedback loops borrowed from game design. Artists like <span class="hint-artist">Molleindustria</span> critique these dynamics through satirical game design.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TOPIC 03 -->
+          <div class="topic-card">
+            <div class="topic-card-header">
+              <div class="topic-num">TOPIC 03 — NATURE</div>
+              <div class="topic-title">Digital Representations of Nature &amp; Sustainability</div>
+              <div class="topic-thesis">Possible thesis: Digital media artworks that depict nature serve as catalysts for discussion about sustainability in today's digital age and my speculative artwork does this in three main ways.</div>
+            </div>
+            <div class="topic-body">
+              <div class="topic-artwork-block">
+                <div class="topic-artwork-tag">// Speculative Artwork Description — answer these before developing ideas</div>
+                <ul class="topic-artwork-prompts">
+                  <li>What does it look like? Describe its visual and aesthetic qualities.</li>
+                  <li>What technologies does it use?</li>
+                  <li>How does it work technically and experientially?</li>
+                  <li>How do users encounter or interact with it?</li>
+                </ul>
+              </div>
+              <div class="idea-entry">
+                <div class="idea-entry-tag">// IDEA 1</div>
+                <div class="idea-entry-title">Idea 1: _______________________________________________</div>
+                <div class="idea-artwork-line"><span class="arrow">→</span><span>My artwork shows this in this way: <span class="fill">_______________________________________________</span></span></div>
+                <ul class="idea-sub-list">
+                  <li><strong>Discussion of your proposed artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant article:</strong> (include details here)</li>
+                  <li><strong>Personal reflection</strong> (attributed): (include details here)</li>
+                </ul>
+                <div class="idea-hint">Consider: nature as simulation — artists like <span class="hint-artist">Semiconductor</span> render planetary forces visible using scientific data. Artists like <span class="hint-artist">Anna Ridler</span> incorporate plant growth, weather patterns, and animal behavior into generative artworks.</div>
+              </div>
+              <div class="idea-entry">
+                <div class="idea-entry-tag">// IDEA 2</div>
+                <div class="idea-entry-title">Idea 2: _______________________________________________</div>
+                <div class="idea-artwork-line"><span class="arrow">→</span><span>My artwork shows this in this way: <span class="fill">_______________________________________________</span></span></div>
+                <ul class="idea-sub-list">
+                  <li><strong>Discussion of your proposed artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant article:</strong> (include details here)</li>
+                  <li><strong>Personal reflection</strong> (attributed): (include details here)</li>
+                </ul>
+                <div class="idea-hint">Consider: data as environmental witness — <span class="hint-artist">Trevor Paglen</span> and <span class="hint-artist">Tega Brain</span> show how technology can bear witness to environmental transformation.</div>
+              </div>
+              <div class="idea-entry">
+                <div class="idea-entry-tag">// IDEA 3</div>
+                <div class="idea-entry-title">Idea 3: _______________________________________________</div>
+                <div class="idea-artwork-line"><span class="arrow">→</span><span>My artwork shows this in this way: <span class="fill">_______________________________________________</span></span></div>
+                <ul class="idea-sub-list">
+                  <li><strong>Discussion of your proposed artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant artwork:</strong> (include details here)</li>
+                  <li><strong>Discussion of a relevant article:</strong> (include details here)</li>
+                  <li><strong>Personal reflection</strong> (attributed): (include details here)</li>
+                </ul>
+                <div class="idea-hint">Consider: the environmental cost of digital infrastructure. <span class="hint-artist">Kate Crawford</span> and <span class="hint-artist">Vladan Joler</span>'s <em>Anatomy of an AI System</em> maps hidden supply chains.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MORE POSSIBILITIES -->
+          <div class="more-topics-block">
+            <div class="more-topics-tag">// MORE TOPIC POSSIBILITIES — same structure applies to each</div>
+            <p style="font-size:.78rem;color:var(--muted);font-style:italic;margin-bottom:.7rem;">Each of the following can be organized the same way — build 3 ideas, connect each to your speculative artwork.</p>
+            <ul class="more-topics-list">
+              <li>Information systems and bias in today's digital age and how these ideas are represented in your speculative artwork.</li>
+              <li>Virtual reality representations of identity in your speculative artwork and other artworks and digital media.</li>
+              <li>How different types of reality are depicted in your speculative artwork to show the challenges of understanding what "real" means today.</li>
+              <li>Social media as an altered reality that impacts what it means to be human, an idea illuminated through your speculative artwork.</li>
+              <li>A speculative artwork that reveals the way our lives are impacted by data collection.</li>
+              <li>How social media changes humans' sense of reality in many ways and how your speculative artwork grapples with these ideas.</li>
+              <li>Privacy and Surveillance in the age of digital media and Big Data — what rights do we have to our data?</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: TEAM ══ -->
+    <div class="tab-panel active" id="tab-team">
+      <div class="team-panel">
+        <h3>Team Information</h3>
+        <div class="team-grid">
+          <div class="team-member-row"><label>Member 1</label><input type="text" class="short-text" id="member1" data-field-id="member1" placeholder="Name + contact" oninput="saveField('member1',this.value)"></div>
+          <div class="team-member-row"><label>Member 2</label><input type="text" class="short-text" id="member2" data-field-id="member2" placeholder="Name + contact" oninput="saveField('member2',this.value)"></div>
+          <div class="team-member-row"><label>Member 3</label><input type="text" class="short-text" id="member3" data-field-id="member3" placeholder="Name + contact (optional)" oninput="saveField('member3',this.value)"></div>
+          <div class="team-member-row"><label>Member 4</label><input type="text" class="short-text" id="member4" data-field-id="member4" placeholder="Name + contact (optional)" oninput="saveField('member4',this.value)"></div>
+        </div>
+        <div style="margin-top:.9rem;">
+          <label style="font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--deep);display:block;margin-bottom:.3rem;">Google Drive Folder</label>
+          <input type="text" class="short-text" id="drive-link" data-field-id="drive-link" placeholder="Paste shared Google Drive link" oninput="saveField('drive-link',this.value)">
+        </div>
+        <div style="margin-top:.9rem;">
+          <label style="font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--deep);display:block;margin-bottom:.3rem;">Paper Topic</label>
+          <input type="text" class="short-text" id="paper-topic" data-field-id="paper-topic" placeholder="e.g. Nature & Sustainability / Communication Technologies & Identity / etc." oninput="saveField('paper-topic',this.value)">
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header"><h2>Due Dates Overview</h2><span class="pts">Track all deadlines</span></div>
+        <div class="section-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+            <div>
+              <div class="field-label">P1 · Proposal</div>
+              <div class="due-date-row"><label>Due:</label><input type="date" class="due-date-input" id="due-p1" data-field-id="due-p1" oninput="saveField('due-p1',this.value);updateDueBadge('due-p1','badge-p1')" onchange="saveField('due-p1',this.value);updateDueBadge('due-p1','badge-p1')"><span class="due-badge no-date" id="badge-p1">No date</span><label class="done-toggle" onclick="void(0)"><input type="checkbox" id="done-p1" data-field-id="done-p1" onchange="toggleDone('done-p1')"> Done</label></div>
+            </div>
+            <div>
+              <div class="field-label">P2 · Outline + Process Log #1</div>
+              <div class="due-date-row"><label>Due:</label><input type="date" class="due-date-input" id="due-p2" data-field-id="due-p2" oninput="saveField('due-p2',this.value);updateDueBadge('due-p2','badge-p2')" onchange="saveField('due-p2',this.value);updateDueBadge('due-p2','badge-p2')"><span class="due-badge no-date" id="badge-p2">No date</span><label class="done-toggle" onclick="void(0)"><input type="checkbox" id="done-p2" data-field-id="done-p2" onchange="toggleDone('done-p2')"> Done</label></div>
+            </div>
+            <div>
+              <div class="field-label">P3 · Draft + Process Log #2</div>
+              <div class="due-date-row"><label>Due:</label><input type="date" class="due-date-input" id="due-p3" data-field-id="due-p3" oninput="saveField('due-p3',this.value);updateDueBadge('due-p3','badge-p3')" onchange="saveField('due-p3',this.value);updateDueBadge('due-p3','badge-p3')"><span class="due-badge no-date" id="badge-p3">No date</span><label class="done-toggle" onclick="void(0)"><input type="checkbox" id="done-p3" data-field-id="done-p3" onchange="toggleDone('done-p3')"> Done</label></div>
+            </div>
+            <div>
+              <div class="field-label">P4 · Final Paper + Presentation</div>
+              <div class="due-date-row"><label>Due:</label><input type="date" class="due-date-input" id="due-p4" data-field-id="due-p4" oninput="saveField('due-p4',this.value);updateDueBadge('due-p4','badge-p4')" onchange="saveField('due-p4',this.value);updateDueBadge('due-p4','badge-p4')"><span class="due-badge no-date" id="badge-p4">No date</span><label class="done-toggle" onclick="void(0)"><input type="checkbox" id="done-p4" data-field-id="done-p4" onchange="toggleDone('done-p4')"> Done</label></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: PROPOSAL ══ -->
+    <div class="tab-panel" id="tab-proposal">
+      <div class="section-card">
+        <div class="section-header"><h2>P1 · Proposal</h2><span class="pts">2% · Due at P1 deadline</span></div>
+        <div class="section-subheader">Topic + Speculative Artwork Concept + Personal Context + Rough Sketch</div>
+        <div class="section-body">
+          <div class="ai-proof-notice">
+            <strong>&#9888; AI-proofing reminder:</strong> The proposal must include a hand-drawn or hand-made sketch/mockup of the artwork idea, and a personal context paragraph specific enough that you could be asked follow-up questions about it in class.
+          </div>
+          <div class="field-group">
+            <div class="field-label">Topic / Theme</div>
+            <input type="text" class="short-text" id="prop-topic" data-field-id="prop-topic" placeholder="e.g. Digital representations of nature & sustainability" oninput="saveField('prop-topic',this.value)">
+          </div>
+          <div class="field-group">
+            <div class="field-label">Possible Thesis Statement</div>
+            <div class="field-desc">Remember: thesis = claim + reasons. Name your speculative artwork and the three ideas it will embody.</div>
+            <div class="respondent-row"><label>Who wrote this:</label><input type="text" class="respondent-input" id="prop-thesis-who" data-field-id="prop-thesis-who" placeholder="Member name(s)" oninput="saveField('prop-thesis-who',this.value)"></div>
+            <textarea id="prop-thesis" data-field-id="prop-thesis" rows="3" placeholder="Digital media artworks that depict nature serve as catalysts for…" oninput="saveField('prop-thesis',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Speculative Artwork Concept</div>
+            <div class="field-desc">Describe the concept of your proposed speculative artwork. What is it? What does it do? What does it look like? What technologies does it use?</div>
+            <div class="respondent-row"><label>Who wrote this:</label><input type="text" class="respondent-input" id="prop-art-who" data-field-id="prop-art-who" placeholder="Member name(s)" oninput="saveField('prop-art-who',this.value)"></div>
+            <textarea id="prop-artwork" data-field-id="prop-artwork" rows="5" placeholder="Our speculative artwork is…" oninput="saveField('prop-artwork',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Personal Context Paragraph</div>
+            <div class="field-desc">Why this topic? Connect it to a specific moment, place, or experience.</div>
+            <div class="group-note">
+              <div class="group-note-icon">[GROUP]</div>
+              <p>For groups: attribute each personal reflection. Use "Member A writes:" or "As a group, we noticed…" Specificity matters.</p>
+            </div>
+            <div class="respondent-row"><label>Who wrote this:</label><input type="text" class="respondent-input" id="prop-personal-who" data-field-id="prop-personal-who" placeholder="Member name(s)" oninput="saveField('prop-personal-who',this.value)"></div>
+            <textarea id="prop-personal" data-field-id="prop-personal" rows="5" placeholder="A specific moment, place, or experience that connects to this topic…" oninput="saveField('prop-personal',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Three Main Ideas (one sentence each)</div>
+            <textarea id="prop-idea1" data-field-id="prop-idea1" rows="2" placeholder="Idea 1: …" oninput="saveField('prop-idea1',this.value)" style="margin-bottom:.5rem;"></textarea>
+            <textarea id="prop-idea2" data-field-id="prop-idea2" rows="2" placeholder="Idea 2: …" oninput="saveField('prop-idea2',this.value)" style="margin-bottom:.5rem;"></textarea>
+            <textarea id="prop-idea3" data-field-id="prop-idea3" rows="2" placeholder="Idea 3: …" oninput="saveField('prop-idea3',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Rough Sketch / Mockup of Artwork <span class="pts-tag">Required</span></div>
+            <div class="img-upload-section">
+              <div class="img-label">&#9998; Proposal Sketches <span>hand-drawn or hand-made</span></div>
+              <div class="img-upload-grid" id="grid-prop-sketch"></div>
+              <input type="file" class="img-file-input" id="file-prop-sketch" accept="image/*" multiple onchange="handleImageUpload('prop-sketch',this)">
+              <button class="add-row-btn" onclick="document.getElementById('file-prop-sketch').click()">+ Upload Sketch / Photo</button>
+              <div class="img-count-bar" id="count-prop-sketch"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: OUTLINE ══ -->
+    <div class="tab-panel" id="tab-outline">
+      <div class="section-card">
+        <div class="section-header"><h2>P2 · Outline + Process Log #1</h2><span class="pts">2% · Due at P2 deadline</span></div>
+        <div class="section-subheader">Paper outline + first process log (150 words) + Artwork Artifact #1</div>
+        <div class="section-body">
+          <div class="process-block">
+            <div class="process-tag">// Process Log #1 — Required</div>
+            <p>Write your first process log (approx. 150 words). It must include all three of the following.</p>
+            <ul>
+              <li>One moment of confusion or uncertainty</li>
+              <li>One thing that changed since the proposal</li>
+              <li>One question you still have</li>
+            </ul>
+          </div>
+          <div class="log-card">
+            <div class="log-card-title">Process Log #1</div>
+            <div class="respondent-row"><label>Who wrote this:</label><input type="text" class="respondent-input" id="log1-who" data-field-id="log1-who" placeholder="Member name(s)" oninput="saveField('log1-who',this.value)"></div>
+            <div class="field-label" style="margin-top:.5rem;">One moment of confusion or uncertainty</div>
+            <textarea id="log1-confusion" data-field-id="log1-confusion" rows="3" placeholder="Something you didn't understand yet…" oninput="saveField('log1-confusion',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">One thing that changed since the proposal</div>
+            <textarea id="log1-changed" data-field-id="log1-changed" rows="3" placeholder="An idea you revised or abandoned…" oninput="saveField('log1-changed',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">One question you still have</div>
+            <textarea id="log1-question" data-field-id="log1-question" rows="2" placeholder="Something unresolved…" oninput="saveField('log1-question',this.value)"></textarea>
+          </div>
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">Artwork Artifact #1</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <div class="field-label">Artifact #1 — Artwork Development <span class="pts-tag">Required</span></div>
+            <div class="img-upload-section">
+              <div class="img-label">&#128444; Artifact #1 <span>sketch / mockup / prototype / photo</span></div>
+              <div class="img-upload-grid" id="grid-artifact1"></div>
+              <input type="file" class="img-file-input" id="file-artifact1" accept="image/*" multiple onchange="handleImageUpload('artifact1',this)">
+              <button class="add-row-btn" onclick="document.getElementById('file-artifact1').click()">+ Upload Artifact</button>
+              <div class="img-count-bar" id="count-artifact1"></div>
+            </div>
+            <div class="field-label" style="margin-top:.7rem;">Describe this artifact</div>
+            <textarea id="artifact1-desc" data-field-id="artifact1-desc" rows="3" placeholder="What is this? What stage of the process does it represent?" oninput="saveField('artifact1-desc',this.value)"></textarea>
+          </div>
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">Paper Outline</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <div class="field-label">I. Introduction — Hook, Background, Thesis</div>
+            <textarea id="outline-intro" data-field-id="outline-intro" rows="4" placeholder="Hook: …&#10;Background: …&#10;Thesis: …" oninput="saveField('outline-intro',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">II. Body — Paragraph 1: Your Speculative Artwork</div>
+            <textarea id="outline-art" data-field-id="outline-art" rows="3" placeholder="Overview of the artwork…" oninput="saveField('outline-art',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">II. Body — Paragraph 2: First Main Idea</div>
+            <textarea id="outline-idea1" data-field-id="outline-idea1" rows="3" placeholder="Idea, personal reflection (attributed), artwork connection…" oninput="saveField('outline-idea1',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">II. Body — Paragraph 3: Second Main Idea</div>
+            <textarea id="outline-idea2" data-field-id="outline-idea2" rows="3" placeholder="Idea, personal reflection (attributed), artwork connection…" oninput="saveField('outline-idea2',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">II. Body — Paragraph 4: Third Main Idea</div>
+            <textarea id="outline-idea3" data-field-id="outline-idea3" rows="3" placeholder="Idea, personal reflection (attributed), artwork connection…" oninput="saveField('outline-idea3',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">III. Conclusion</div>
+            <textarea id="outline-conclusion" data-field-id="outline-conclusion" rows="3" placeholder="How do all three ideas come together through the artwork?" oninput="saveField('outline-conclusion',this.value)"></textarea>
+          </div>
+          <div class="field-group">
+            <div class="field-label">References (preliminary)</div>
+            <textarea id="outline-refs" data-field-id="outline-refs" rows="4" placeholder="1. …&#10;2. …&#10;3. …" oninput="saveField('outline-refs',this.value)"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: DRAFT ══ -->
+    <div class="tab-panel" id="tab-draft">
+      <div class="section-card">
+        <div class="section-header"><h2>P3 · Draft + Process Log #2</h2><span class="pts">2% · Due at P3 deadline</span></div>
+        <div class="section-subheader">Full paper draft + second process log + Artwork Artifact #2</div>
+        <div class="section-body">
+          <div class="process-block">
+            <div class="process-tag">// Process Log #2 — Required</div>
+            <p>Second process log (approx. 150 words). The perspective or voice should differ from Process Log #1.</p>
+            <ul>
+              <li>One moment of confusion or uncertainty (different from Log #1)</li>
+              <li>One thing that changed since the outline</li>
+              <li>One question you still have</li>
+            </ul>
+          </div>
+          <div class="log-card">
+            <div class="log-card-title">Process Log #2</div>
+            <div class="respondent-row"><label>Who wrote this:</label><input type="text" class="respondent-input" id="log2-who" data-field-id="log2-who" placeholder="Member name(s) — ideally different from Log #1" oninput="saveField('log2-who',this.value)"></div>
+            <div class="field-label" style="margin-top:.5rem;">One moment of confusion or uncertainty</div>
+            <textarea id="log2-confusion" data-field-id="log2-confusion" rows="3" placeholder="Something that surprised or unsettled you…" oninput="saveField('log2-confusion',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">One thing that changed since the outline</div>
+            <textarea id="log2-changed" data-field-id="log2-changed" rows="3" placeholder="An idea you revised, a source you dropped or added…" oninput="saveField('log2-changed',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">One question you still have</div>
+            <textarea id="log2-question" data-field-id="log2-question" rows="2" placeholder="Something unresolved going into the final paper…" oninput="saveField('log2-question',this.value)"></textarea>
+          </div>
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">Artwork Artifact #2</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <div class="field-label">Artifact #2 — Updated Artwork Development <span class="pts-tag">Required</span></div>
+            <div class="img-upload-section">
+              <div class="img-label">&#128444; Artifact #2 <span>must show evolution from Artifact #1</span></div>
+              <div class="img-upload-grid" id="grid-artifact2"></div>
+              <input type="file" class="img-file-input" id="file-artifact2" accept="image/*" multiple onchange="handleImageUpload('artifact2',this)">
+              <button class="add-row-btn" onclick="document.getElementById('file-artifact2').click()">+ Upload Artifact</button>
+              <div class="img-count-bar" id="count-artifact2"></div>
+            </div>
+            <div class="field-label" style="margin-top:.7rem;">How has the artwork evolved since Artifact #1?</div>
+            <textarea id="artifact2-desc" data-field-id="artifact2-desc" rows="3" placeholder="What changed? What decisions did you make?" oninput="saveField('artifact2-desc',this.value)"></textarea>
+          </div>
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">Draft Paper</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="notice">Paste or type your full draft below.</div>
+          <div class="field-group">
+            <div class="field-label">Full Draft <span class="pts-tag">with personal reflections included</span></div>
+            <textarea id="draft-full" data-field-id="draft-full" rows="22" placeholder="Paste or write your full draft here…" oninput="saveField('draft-full',this.value)"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: FINAL PAPER ══ -->
+    <div class="tab-panel" id="tab-paper">
+      <div class="section-card">
+        <div class="section-header"><h2>Final Paper</h2><span class="pts">19% · Final submission</span></div>
+        <div class="section-subheader">Abstract · Introduction · Body (4 paragraphs) · Conclusion · References · Images</div>
+        <div class="section-body">
+          <details><div class="ctx-box"><summary>P1 · Abstract — write last</summary><p>~5 sentences. Summarizes the argument, the speculative artwork, and the three main ideas.</p></div></details>
+          <div class="field-group">
+            <div class="field-label">Abstract <span class="pts-tag">~5 sentences — write last</span></div>
+            <div class="respondent-row"><label>Who wrote this:</label><input type="text" class="respondent-input" id="abstract-who" data-field-id="abstract-who" placeholder="Member name(s)" oninput="saveField('abstract-who',this.value)"></div>
+            <textarea id="abstract" data-field-id="abstract" rows="5" placeholder="This paper examines…" oninput="saveField('abstract',this.value)"></textarea>
+          </div>
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">P2 · Introduction</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <div class="respondent-row"><label>Who wrote this:</label><input type="text" class="respondent-input" id="intro-who" data-field-id="intro-who" placeholder="Member name(s)" oninput="saveField('intro-who',this.value)"></div>
+            <textarea id="intro" data-field-id="intro" rows="7" placeholder="Hook: …&#10;Background: …&#10;Thesis: …" oninput="saveField('intro',this.value)"></textarea>
+          </div>
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">P3 · Body — Paragraph 1: Speculative Artwork</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="body-para-block">
+            <div class="body-para-header">
+              <h4>Paragraph 1 — Your Speculative Artwork</h4>
+              <div class="field-owner"><label>Owner:</label><input type="text" class="owner-input" id="p1-owner" data-field-id="p1-owner" placeholder="Member" oninput="saveField('p1-owner',this.value)"></div>
+            </div>
+            <div class="field-label">What does it look like? What are its aesthetic qualities?</div>
+            <textarea id="art-look" data-field-id="art-look" rows="3" oninput="saveField('art-look',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">What technologies does it use?</div>
+            <textarea id="art-tech" data-field-id="art-tech" rows="3" oninput="saveField('art-tech',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">How does it work? How do users engage with it?</div>
+            <textarea id="art-how" data-field-id="art-how" rows="3" oninput="saveField('art-how',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Process note — one decision you made during development</div>
+            <textarea id="art-process-note" data-field-id="art-process-note" rows="2" placeholder="During development, we tried… but changed it because…" oninput="saveField('art-process-note',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">How does it embody all three ideas in the paper?</div>
+            <textarea id="art-embody" data-field-id="art-embody" rows="3" oninput="saveField('art-embody',this.value)"></textarea>
+          </div>
+
+          <!-- IDEA 1 -->
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">Paragraph 2 — First Main Idea</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="body-para-block">
+            <div class="body-para-header">
+              <h4>Paragraph 2 — First Main Idea</h4>
+              <div class="field-owner"><label>Owner:</label><input type="text" class="owner-input" id="p2-owner" data-field-id="p2-owner" placeholder="Member" oninput="saveField('p2-owner',this.value)"></div>
+            </div>
+            <div class="field-label">Topic sentence</div>
+            <details><div class="inline-hint"><summary>Topic Ideas — examples &amp; hints</summary><div class="hint-body"><p><strong>Topic 01 (Identity):</strong> People develop multiple selves. Artists: <span class="hint-artist">Hito Steyerl</span>, <span class="hint-artist">Cao Fei</span>, <span class="hint-artist">Martine Syms</span>.</p><p style="margin-top:.4rem;"><strong>Topic 02 (Reality):</strong> Video games invite identity exploration. Artist: <span class="hint-artist">Gazira Babeli</span>.</p><p style="margin-top:.4rem;"><strong>Topic 03 (Nature):</strong> Nature as simulation. Artist: <span class="hint-artist">Semiconductor</span>.</p></div></div></details>
+            <textarea id="idea1-topic" data-field-id="idea1-topic" rows="2" placeholder="This paragraph argues that…" oninput="saveField('idea1-topic',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Personal reflection <span class="pts-tag">attributed</span></div>
+            <div class="respondent-row" style="margin-top:.3rem;"><label>Attributed to:</label><input type="text" class="respondent-input" id="idea1-refl-who" data-field-id="idea1-refl-who" placeholder="Member A writes:" oninput="saveField('idea1-refl-who',this.value)"></div>
+            <textarea id="idea1-refl" data-field-id="idea1-refl" rows="4" placeholder="A specific place, moment, or feeling: …" oninput="saveField('idea1-refl',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">How your artwork connects to this idea</div>
+            <textarea id="idea1-art-conn" data-field-id="idea1-art-conn" rows="3" placeholder="My artwork shows this in this way: …" oninput="saveField('idea1-art-conn',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Relevant artwork by another artist</div>
+            <input type="text" class="short-text" id="idea1-art-name" data-field-id="idea1-art-name" placeholder="Artist, artwork title, year" oninput="saveField('idea1-art-name',this.value)" style="margin-bottom:.5rem;">
+            <textarea id="idea1-art-disc" data-field-id="idea1-art-disc" rows="3" oninput="saveField('idea1-art-disc',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Relevant article</div>
+            <input type="text" class="short-text" id="idea1-article-cite" data-field-id="idea1-article-cite" placeholder="Author, title, source" oninput="saveField('idea1-article-cite',this.value)" style="margin-bottom:.5rem;">
+            <textarea id="idea1-article-disc" data-field-id="idea1-article-disc" rows="3" oninput="saveField('idea1-article-disc',this.value)"></textarea>
+            <div class="source-discovery">
+              <label>Source Discovery Note</label>
+              <input type="text" id="idea1-source-disc" data-field-id="idea1-source-disc" placeholder="e.g. Found via a footnote in…" oninput="saveField('idea1-source-disc',this.value)">
+            </div>
+            <div class="field-label" style="margin-top:.7rem;">Analysis</div>
+            <textarea id="idea1-analysis" data-field-id="idea1-analysis" rows="3" placeholder="This matters because…" oninput="saveField('idea1-analysis',this.value)"></textarea>
+          </div>
+
+          <!-- IDEA 2 -->
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">Paragraph 3 — Second Main Idea</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="body-para-block">
+            <div class="body-para-header">
+              <h4>Paragraph 3 — Second Main Idea</h4>
+              <div class="field-owner"><label>Owner:</label><input type="text" class="owner-input" id="p3-owner" data-field-id="p3-owner" placeholder="Member" oninput="saveField('p3-owner',this.value)"></div>
+            </div>
+            <div class="field-label">Topic sentence</div>
+            <textarea id="idea2-topic" data-field-id="idea2-topic" rows="2" oninput="saveField('idea2-topic',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Personal reflection <span class="pts-tag">attributed</span></div>
+            <div class="respondent-row" style="margin-top:.3rem;"><label>Attributed to:</label><input type="text" class="respondent-input" id="idea2-refl-who" data-field-id="idea2-refl-who" placeholder="Member B writes:" oninput="saveField('idea2-refl-who',this.value)"></div>
+            <textarea id="idea2-refl" data-field-id="idea2-refl" rows="4" oninput="saveField('idea2-refl',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">How your artwork connects to this idea</div>
+            <textarea id="idea2-art-conn" data-field-id="idea2-art-conn" rows="3" oninput="saveField('idea2-art-conn',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Relevant artwork</div>
+            <input type="text" class="short-text" id="idea2-art-name" data-field-id="idea2-art-name" placeholder="Artist, artwork title, year" oninput="saveField('idea2-art-name',this.value)" style="margin-bottom:.5rem;">
+            <textarea id="idea2-art-disc" data-field-id="idea2-art-disc" rows="3" oninput="saveField('idea2-art-disc',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Relevant article</div>
+            <input type="text" class="short-text" id="idea2-article-cite" data-field-id="idea2-article-cite" placeholder="Author, title, source" oninput="saveField('idea2-article-cite',this.value)" style="margin-bottom:.5rem;">
+            <textarea id="idea2-article-disc" data-field-id="idea2-article-disc" rows="3" oninput="saveField('idea2-article-disc',this.value)"></textarea>
+            <div class="source-discovery">
+              <label>Source Discovery Note</label>
+              <input type="text" id="idea2-source-disc" data-field-id="idea2-source-disc" placeholder="How did you find this article?" oninput="saveField('idea2-source-disc',this.value)">
+            </div>
+            <div class="field-label" style="margin-top:.7rem;">Analysis</div>
+            <textarea id="idea2-analysis" data-field-id="idea2-analysis" rows="3" oninput="saveField('idea2-analysis',this.value)"></textarea>
+          </div>
+
+          <!-- IDEA 3 -->
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">Paragraph 4 — Third Main Idea</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="body-para-block">
+            <div class="body-para-header">
+              <h4>Paragraph 4 — Third Main Idea</h4>
+              <div class="field-owner"><label>Owner:</label><input type="text" class="owner-input" id="p4-owner" data-field-id="p4-owner" placeholder="Member" oninput="saveField('p4-owner',this.value)"></div>
+            </div>
+            <div class="field-label">Topic sentence</div>
+            <textarea id="idea3-topic" data-field-id="idea3-topic" rows="2" oninput="saveField('idea3-topic',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Personal reflection <span class="pts-tag">attributed</span></div>
+            <div class="respondent-row" style="margin-top:.3rem;"><label>Attributed to:</label><input type="text" class="respondent-input" id="idea3-refl-who" data-field-id="idea3-refl-who" placeholder="Member name" oninput="saveField('idea3-refl-who',this.value)"></div>
+            <textarea id="idea3-refl" data-field-id="idea3-refl" rows="4" oninput="saveField('idea3-refl',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">How your artwork connects to this idea</div>
+            <textarea id="idea3-art-conn" data-field-id="idea3-art-conn" rows="3" oninput="saveField('idea3-art-conn',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Relevant artwork</div>
+            <input type="text" class="short-text" id="idea3-art-name" data-field-id="idea3-art-name" placeholder="Artist, artwork title, year" oninput="saveField('idea3-art-name',this.value)" style="margin-bottom:.5rem;">
+            <textarea id="idea3-art-disc" data-field-id="idea3-art-disc" rows="3" oninput="saveField('idea3-art-disc',this.value)"></textarea>
+            <div class="field-label" style="margin-top:.7rem;">Relevant article</div>
+            <input type="text" class="short-text" id="idea3-article-cite" data-field-id="idea3-article-cite" placeholder="Author, title, source" oninput="saveField('idea3-article-cite',this.value)" style="margin-bottom:.5rem;">
+            <textarea id="idea3-article-disc" data-field-id="idea3-article-disc" rows="3" oninput="saveField('idea3-article-disc',this.value)"></textarea>
+            <div class="source-discovery">
+              <label>Source Discovery Note</label>
+              <input type="text" id="idea3-source-disc" data-field-id="idea3-source-disc" placeholder="How did you find this article?" oninput="saveField('idea3-source-disc',this.value)">
+            </div>
+            <div class="field-label" style="margin-top:.7rem;">Analysis</div>
+            <textarea id="idea3-analysis" data-field-id="idea3-analysis" rows="3" oninput="saveField('idea3-analysis',this.value)"></textarea>
+          </div>
+
+          <!-- CONCLUSION -->
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">P5 · Conclusion</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <div class="respondent-row"><label>Who wrote this:</label><input type="text" class="respondent-input" id="conclusion-who" data-field-id="conclusion-who" placeholder="Member name(s)" oninput="saveField('conclusion-who',this.value)"></div>
+            <textarea id="conclusion" data-field-id="conclusion" rows="7" placeholder="All three ideas converge in…" oninput="saveField('conclusion',this.value)"></textarea>
+          </div>
+
+          <!-- REFERENCES -->
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">P6 · References</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <textarea id="references" data-field-id="references" rows="8" placeholder="Crawford, Kate, and Vladan Joler. 2018. Anatomy of an AI System. anatomyof.ai." oninput="saveField('references',this.value)"></textarea>
+          </div>
+
+          <!-- IMAGES -->
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">P7 · Images</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <div class="field-label">Artwork 1 <span class="pts-tag">image + caption</span></div>
+            <input type="text" class="short-text" id="img1-caption" data-field-id="img1-caption" placeholder="Caption: Artist, Title, Year, Medium" oninput="saveField('img1-caption',this.value)" style="margin-bottom:.5rem;">
+            <div class="img-upload-section">
+              <div class="img-upload-grid" id="grid-img1"></div>
+              <input type="file" class="img-file-input" id="file-img1" accept="image/*" multiple onchange="handleImageUpload('img1',this)">
+              <button class="add-row-btn" onclick="document.getElementById('file-img1').click()">+ Upload Artwork 1</button>
+              <div class="img-count-bar" id="count-img1"></div>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Artwork 2 <span class="pts-tag">image + caption</span></div>
+            <input type="text" class="short-text" id="img2-caption" data-field-id="img2-caption" placeholder="Caption: Artist, Title, Year, Medium" oninput="saveField('img2-caption',this.value)" style="margin-bottom:.5rem;">
+            <div class="img-upload-section">
+              <div class="img-upload-grid" id="grid-img2"></div>
+              <input type="file" class="img-file-input" id="file-img2" accept="image/*" multiple onchange="handleImageUpload('img2',this)">
+              <button class="add-row-btn" onclick="document.getElementById('file-img2').click()">+ Upload Artwork 2</button>
+              <div class="img-count-bar" id="count-img2"></div>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Artwork 3 <span class="pts-tag">image + caption</span></div>
+            <input type="text" class="short-text" id="img3-caption" data-field-id="img3-caption" placeholder="Caption: Artist, Title, Year, Medium" oninput="saveField('img3-caption',this.value)" style="margin-bottom:.5rem;">
+            <div class="img-upload-section">
+              <div class="img-upload-grid" id="grid-img3"></div>
+              <input type="file" class="img-file-input" id="file-img3" accept="image/*" multiple onchange="handleImageUpload('img3',this)">
+              <button class="add-row-btn" onclick="document.getElementById('file-img3').click()">+ Upload Artwork 3</button>
+              <div class="img-count-bar" id="count-img3"></div>
+            </div>
+          </div>
+          <div class="field-group">
+            <div class="field-label">Speculative Artwork — Final Visual Documentation <span class="pts-tag">Required</span></div>
+            <div class="img-upload-section">
+              <div class="img-upload-grid" id="grid-spec-final"></div>
+              <input type="file" class="img-file-input" id="file-spec-final" accept="image/*" multiple onchange="handleImageUpload('spec-final',this)">
+              <button class="add-row-btn" onclick="document.getElementById('file-spec-final').click()">+ Upload Speculative Artwork</button>
+              <div class="img-count-bar" id="count-spec-final"></div>
+            </div>
+          </div>
+
+          <!-- PEER RESPONSE -->
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">P8 · Peer Response (Presentation)</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <div class="field-label">One thing in a peer's paper that changed your thinking</div>
+            <textarea id="peer-response" data-field-id="peer-response" rows="4" placeholder="After reading [Group X]'s paper on [topic], I reconsidered… because…" oninput="saveField('peer-response',this.value)"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: PROCESS & ARTIFACTS ══ -->
+    <div class="tab-panel" id="tab-process">
+      <div class="section-card">
+        <div class="section-header"><h2>Process &amp; Artifacts</h2><span class="pts">Sketch gallery + development documentation</span></div>
+        <div class="section-subheader">All process evidence — sketches, notes, development photos, iterations</div>
+        <div class="section-body">
+          <div class="notice">This tab is your running documentation of the artwork's development.</div>
+          <div class="field-group">
+            <div class="field-label">Sketch &amp; Development Gallery</div>
+            <div class="sketch-gallery">
+              <div class="sketch-gallery-title">Sketch &amp; Development Gallery</div>
+              <div class="sketch-gallery-desc">Upload sketches and development images throughout the project. Label each with title/description and author.</div>
+              <div class="sketch-grid" id="sketch-grid"></div>
+              <input type="file" class="img-file-input" id="file-sketches" accept="image/*" multiple onchange="handleSketchUpload(this)">
+              <button class="add-row-btn" onclick="document.getElementById('file-sketches').click()">+ Add Sketches / Development Photos</button>
+              <div class="img-count-bar" id="sketch-count">0 sketches uploaded</div>
+            </div>
+          </div>
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">Running Process Notes</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <div class="field-label">Process Notes — ongoing record</div>
+            <textarea id="process-notes" data-field-id="process-notes" rows="12" placeholder="[Date] — We tried…&#10;[Date] — We discovered…&#10;[Date] — We changed direction because…" oninput="saveField('process-notes',this.value)"></textarea>
+          </div>
+          <div class="art-divider"><div class="art-divider-line"></div><div class="art-divider-label">Visual References &amp; Mood Board</div><div class="art-divider-line" style="background:linear-gradient(to left,var(--maroon),var(--mid));"></div></div>
+          <div class="field-group">
+            <div class="field-label">Mood Board Images &amp; Visual Inspiration</div>
+            <div class="respondent-row"><label>Who made this:</label><input type="text" class="respondent-input" id="moodboard-who" data-field-id="moodboard-who" placeholder="Member name(s)" oninput="saveField('moodboard-who',this.value)"></div>
+            <textarea id="moodboard-desc" data-field-id="moodboard-desc" rows="3" placeholder="The overall mood, aesthetic direction, or concepts these references capture…" oninput="saveField('moodboard-desc',this.value)" style="margin-bottom:.5rem;"></textarea>
+            <div class="img-upload-section">
+              <div class="img-label">&#127912; Mood Board Images</div>
+              <div class="img-upload-grid" id="grid-moodboard"></div>
+              <input type="file" class="img-file-input" id="file-moodboard" accept="image/*" multiple onchange="handleImageUpload('moodboard',this)">
+              <button class="add-row-btn" onclick="document.getElementById('file-moodboard').click()">+ Add Mood Board Images</button>
+              <div class="img-count-bar" id="count-moodboard"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /assignment-form -->
+</div><!-- /main-content -->
+
+<!-- EXPORT BAR -->
+<div class="export-bar" id="export-bar" style="display:none;">
+  <span id="export-label">Select a group to begin.</span>
+  <button class="btn" style="background:var(--pale);color:var(--maroon);" onclick="exportWebsite()">&#127760; Export Website</button>
+  <button class="btn" style="background:var(--pale);color:var(--maroon);" onclick="exportPDF()">&#8681; Print / PDF</button>
+  <button class="btn btn-export" onclick="openPresModal()">&#127903; Export Presentation</button>
+</div>
+
+<!-- PRESENTATION MODAL -->
+<div class="modal-overlay" id="pres-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Export Presentation</h2>
+      <button class="modal-close" onclick="closePresModal()">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:1.2rem;line-height:1.6;">Export a slide-by-slide presentation highlighting your main ideas, speculative artwork, personal reflections, and process artifacts.</p>
+      <div style="display:flex;gap:.7rem;justify-content:flex-end;">
+        <button class="btn" style="background:#eee;color:var(--ink);" onclick="closePresModal()">Cancel</button>
+        <button class="btn btn-export" onclick="buildAndExportPresentation()">&#128424; Build Presentation</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+let currentGroup = null, unsubscribe = null, fbReady = false;
+let imageRegistry = {}, sketchRegistry = [];
+const fieldTimers = {};
+let focusedField = null;
+
+const FILES_COLL = 'art104-mod07-files';
+const MAX_IMG_PX = 1200, MAX_B64_KB = 700, JPEG_Q_INIT = 0.82;
+
+const DUE_IDS = ['due-p1','due-p2','due-p3','due-p4'];
+const DONE_IDS = ['done-p1','done-p2','done-p3','done-p4'];
+
+const SIMPLE_IDS = [
+  'group-name-input','member1','member2','member3','member4','drive-link','paper-topic',
+  'prop-topic','prop-thesis-who','prop-thesis','prop-art-who','prop-artwork',
+  'prop-personal-who','prop-personal','prop-idea1','prop-idea2','prop-idea3',
+  'log1-who','log1-confusion','log1-changed','log1-question',
+  'artifact1-desc','outline-intro','outline-art','outline-idea1','outline-idea2','outline-idea3','outline-conclusion','outline-refs',
+  'log2-who','log2-confusion','log2-changed','log2-question','artifact2-desc','draft-full',
+  'abstract-who','abstract','intro-who','intro',
+  'p1-owner','art-look','art-tech','art-how','art-process-note','art-embody',
+  'p2-owner','idea1-topic','idea1-refl-who','idea1-refl','idea1-art-conn','idea1-art-name','idea1-art-disc','idea1-article-cite','idea1-article-disc','idea1-source-disc','idea1-analysis',
+  'p3-owner','idea2-topic','idea2-refl-who','idea2-refl','idea2-art-conn','idea2-art-name','idea2-art-disc','idea2-article-cite','idea2-article-disc','idea2-source-disc','idea2-analysis',
+  'p4-owner','idea3-topic','idea3-refl-who','idea3-refl','idea3-art-conn','idea3-art-name','idea3-art-disc','idea3-article-cite','idea3-article-disc','idea3-source-disc','idea3-analysis',
+  'conclusion-who','conclusion','references',
+  'img1-caption','img2-caption','img3-caption',
+  'peer-response','process-notes','moodboard-who','moodboard-desc',
+  ...DUE_IDS, ...DONE_IDS
+];
+
+// ── FIREBASE INIT ──────────────────────────────────────
+window.addEventListener('firebase-ready', () => {
+  fbReady = true;
+  const b = document.getElementById('firebase-badge');
+  b.textContent = '⬤ Firebase Connected'; b.classList.add('connected');
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('focusin',  e => { if (e.target.dataset.fieldId) focusedField = e.target.dataset.fieldId; });
+  document.addEventListener('focusout', e => { if (e.target.dataset.fieldId) focusedField = null; });
+});
+
+// ── TABS ──────────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── DUE DATES ─────────────────────────────────────────
+function updateDueBadge(inputId, badgeId) {
+  const input = document.getElementById(inputId), badge = document.getElementById(badgeId);
+  if (!input || !badge) return;
+  const doneId = inputId.replace('due-', 'done-'), doneEl = document.getElementById(doneId);
+  if (doneEl && doneEl.checked) { badge.textContent = '✓ Complete'; badge.className = 'due-badge done'; return; }
+  const val = input.value;
+  if (!val) { badge.textContent = 'No date'; badge.className = 'due-badge no-date'; return; }
+  const due = new Date(val + 'T23:59:59'), now = new Date();
+  const diff = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
+  const fmt = due.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (diff < 0) { badge.textContent = '⚠ Overdue · ' + fmt; badge.className = 'due-badge overdue'; }
+  else if (diff <= 1) { badge.textContent = '🔴 ' + (diff === 0 ? 'Due today!' : '1 day!') + ' · ' + fmt; badge.className = 'due-badge overdue'; }
+  else { badge.textContent = diff + 'd · ' + fmt; badge.className = 'due-badge no-date'; }
+}
+function toggleDone(doneId) {
+  const el = document.getElementById(doneId); if (!el) return;
+  saveField(doneId, el.checked ? '1' : '');
+  el.closest('.done-toggle')?.classList.toggle('is-done', el.checked);
+  updateDueBadge(doneId.replace('done-', 'due-'), doneId.replace('done-', 'badge-'));
+}
+function updateAllDueBadges() {
+  DUE_IDS.forEach(id => updateDueBadge(id, id.replace('due-', 'badge-')));
+}
+
+// ── FIELD SAVE ─────────────────────────────────────────
+function saveField(fieldId, value) {
+  if (!currentGroup || !fbReady) return;
+  setSyncStatus('saving', 'Saving…');
+  clearTimeout(fieldTimers[fieldId]);
+  fieldTimers[fieldId] = setTimeout(() => writeField(fieldId, value), 700);
+}
+async function writeField(fieldId, value) {
+  if (!currentGroup || !fbReady) return;
+  const { db, doc, setDoc } = window._fb;
+  try {
+    await setDoc(doc(db, 'art104-mod07', `group${currentGroup}`), { [fieldId]: value }, { merge: true });
+    setSyncStatus('saved', 'Saved ✓ ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    if (fieldId === 'group-name-input') updateGroupLabel();
+  } catch (e) { setSyncStatus('error', 'Save failed: ' + e.message); }
+}
+
+// ── GROUP ──────────────────────────────────────────────
+function loadGroup() {
+  const sel = document.getElementById('group-select').value;
+  if (!sel) { alert('Please select a group first.'); return; }
+  if (!fbReady) { alert('Firebase not ready yet — please wait.'); return; }
+  if (unsubscribe) unsubscribe();
+  currentGroup = sel;
+  const { db, doc, onSnapshot } = window._fb;
+  setSyncStatus('saving', 'Loading…');
+  clearAllFields();
+  loadFilesFromFirestore().then(() => setSyncStatus('saving', 'Loading text…')).catch(e => console.warn('File load error:', e));
+  unsubscribe = onSnapshot(doc(db, 'art104-mod07', `group${sel}`), snap => {
+    if (snap.exists()) applyRemoteData(snap.data());
+    else applyRemoteData({});
+    showUI(); setSyncStatus('saved', 'Live sync active');
+  }, err => setSyncStatus('error', 'Error: ' + err.message));
+}
+
+function clearAllFields() {
+  document.querySelectorAll('[data-field-id]').forEach(el => {
+    if (el.type === 'checkbox') el.checked = false;
+    else if (el.tagName === 'SELECT') el.value = '';
+    else el.value = '';
+  });
+  DUE_IDS.forEach(id => { const b = document.getElementById(id.replace('due-', 'badge-')); if (b) { b.textContent = 'No date'; b.className = 'due-badge no-date'; } });
+  document.querySelectorAll('.done-toggle').forEach(el => el.classList.remove('is-done'));
+  imageRegistry = {}; sketchRegistry = [];
+  document.querySelectorAll('.img-upload-grid').forEach(g => g.innerHTML = '');
+  document.querySelectorAll('.img-count-bar').forEach(b => b.textContent = '');
+  renderSketchGrid();
+}
+
+function applyRemoteData(data) {
+  SIMPLE_IDS.forEach(id => {
+    if (id === focusedField) return;
+    const el = document.getElementById(id);
+    if (el && data[id] !== undefined) el.value = data[id];
+  });
+  document.querySelectorAll('[data-field-id]').forEach(el => {
+    const k = el.dataset.fieldId;
+    if (k === focusedField) return;
+    if (data[k] !== undefined) el.value = data[k];
+  });
+  updateGroupLabel();
+  setTimeout(() => {
+    DONE_IDS.forEach(dId => {
+      const el = document.getElementById(dId); if (!el) return;
+      if (data[dId] === '1') { el.checked = true; el.closest('.done-toggle')?.classList.add('is-done'); }
+      else { el.checked = false; el.closest('.done-toggle')?.classList.remove('is-done'); }
+    });
+    updateAllDueBadges();
+  }, 150);
+}
+
+function updateGroupLabel() {
+  const gn = document.getElementById('group-name-input')?.value || '';
+  const label = gn ? `Group ${currentGroup}: ${gn}` : `Group ${currentGroup}`;
+  const chip = document.getElementById('status-group-name');
+  if (chip) chip.textContent = label;
+}
+
+function showUI() {
+  document.getElementById('no-group-msg').style.display = 'none';
+  document.getElementById('assignment-form').style.display = 'block';
+  document.getElementById('status-bar').style.display = 'flex';
+  document.getElementById('tab-bar-wrap').style.display = 'block';
+  document.getElementById('export-bar').style.display = 'flex';
+  updateGroupLabel();
+  document.getElementById('export-label').textContent = `Group ${currentGroup} — click to export`;
+}
+
+function setSyncStatus(state, msg) {
+  document.getElementById('sync-dot').className = 'sync-dot ' + state;
+  document.getElementById('sync-status').textContent = msg;
+}
+
+// ── PASSWORD RESET ─────────────────────────────────────
+function confirmClear() {
+  const sel = document.getElementById('group-select').value;
+  if (!sel) { alert('Select a group first.'); return; }
+  document.getElementById('pw-group-label').textContent = `Group ${sel}`;
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-error').textContent = '';
+  document.getElementById('pw-overlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('pw-input').focus(), 80);
+}
+function closePwModal() { document.getElementById('pw-overlay').style.display = 'none'; }
+async function submitClear() {
+  const sel = document.getElementById('group-select').value;
+  const entered = document.getElementById('pw-input').value.trim();
+  if (entered !== `group${sel}`) {
+    document.getElementById('pw-error').textContent = '✕ Incorrect. Password is group + number (e.g. group3)';
+    document.getElementById('pw-input').value = '';
+    const box = document.querySelector('#pw-overlay .config-box');
+    box.style.animation = 'none';
+    requestAnimationFrame(() => { box.style.animation = 'shake .35s ease'; });
+    return;
+  }
+  closePwModal();
+  const { db, doc, setDoc, collection, query, where, getDocs, deleteDoc } = window._fb;
+  const q = query(collection(db, FILES_COLL), where('group', '==', `group${sel}`));
+  const snap = await getDocs(q);
+  snap.forEach(d => deleteDoc(doc(db, FILES_COLL, d.id)));
+  await setDoc(doc(db, 'art104-mod07', `group${sel}`), { _cleared: Date.now() });
+  imageRegistry = {}; sketchRegistry = [];
+  clearAllFields(); applyRemoteData({});
+  setSyncStatus('saved', 'Data cleared ✓');
+}
+
+// ── FILE UPLOAD ────────────────────────────────────────
+function isImageType(file) { return file.type.startsWith('image/'); }
+function fileIcon(f) {
+  const t = (f && f.type) || '', n = (f && f.name) || '';
+  if (t.startsWith('image/')) return '🖼';
+  if (t === 'application/pdf') return '📄';
+  if (t.includes('word') || n.endsWith('.docx')) return '📝';
+  return '📎';
+}
+
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), reader = new FileReader();
+    reader.onload = e => { img.src = e.target.result; };
+    img.onload = () => {
+      let { width: w, height: h } = img;
+      if (w > MAX_IMG_PX || h > MAX_IMG_PX) {
+        if (w > h) { h = Math.round(h * MAX_IMG_PX / w); w = MAX_IMG_PX; }
+        else { w = Math.round(w * MAX_IMG_PX / h); h = MAX_IMG_PX; }
+      }
+      const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      let quality = JPEG_Q_INIT, b64 = canvas.toDataURL('image/jpeg', quality);
+      while (b64.length > MAX_B64_KB * 1024 * 1.37 && quality > 0.3) { quality -= 0.08; b64 = canvas.toDataURL('image/jpeg', quality); }
+      resolve(b64);
+    };
+    img.onerror = reject; reader.onerror = reject; reader.readAsDataURL(file);
+  });
+}
+
+async function saveFileToFirestore(file, fieldKey) {
+  const { db, doc, setDoc } = window._fb;
+  const id = `group${currentGroup}_${fieldKey}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const docRef = doc(db, FILES_COLL, id);
+  let b64;
+  if (isImageType(file)) { b64 = await compressImage(file); }
+  else {
+    b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = e => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
+    if (b64.length > 900 * 1024) throw new Error(`File "${file.name}" too large. Keep under ~650 KB.`);
+  }
+  await setDoc(docRef, { group: `group${currentGroup}`, fieldKey, name: file.name, type: file.type, b64, caption: '', savedAt: Date.now() });
+  return id;
+}
+
+async function loadFilesFromFirestore() {
+  const { db, collection, query, where, getDocs } = window._fb;
+  const q = query(collection(db, FILES_COLL), where('group', '==', `group${currentGroup}`));
+  const snap = await getDocs(q);
+  imageRegistry = {}; sketchRegistry = [];
+  snap.forEach(d => {
+    const data = d.data();
+    const entry = { id: d.id, url: data.b64, b64: data.b64, name: data.name, type: data.type, caption: data.caption || '', isImage: (data.type || '').startsWith('image/'), savedAt: data.savedAt };
+    if (data.fieldKey === '__sketches') { sketchRegistry.push({ ...entry, title: data.title || '', author: data.author || '' }); }
+    else { if (!imageRegistry[data.fieldKey]) imageRegistry[data.fieldKey] = []; imageRegistry[data.fieldKey].push(entry); }
+  });
+  sketchRegistry.sort((a, b) => (a.savedAt || 0) - (b.savedAt || 0));
+  Object.entries(imageRegistry).forEach(([key, imgs]) => renderImageGrid(key, imgs));
+  renderSketchGrid();
+}
+
+async function handleImageUpload(fieldKey, input) {
+  if (!input.files.length) return;
+  if (!currentGroup) { alert('Load a group first.'); return; }
+  if (!imageRegistry[fieldKey]) imageRegistry[fieldKey] = [];
+  const grid = document.getElementById('grid-' + fieldKey);
+  for (const file of Array.from(input.files)) {
+    const ph = document.createElement('div'); ph.className = 'img-thumb'; ph.innerHTML = '<div class="img-uploading">Saving…</div>'; grid.appendChild(ph);
+    try {
+      const id = await saveFileToFirestore(file, fieldKey);
+      const { db, doc, getDoc } = window._fb;
+      const snap = await getDoc(doc(db, FILES_COLL, id)); const data = snap.data();
+      imageRegistry[fieldKey].push({ id, url: data.b64, b64: data.b64, name: data.name, type: data.type, caption: '', isImage: (data.type || '').startsWith('image/') });
+      ph.remove();
+    } catch (e) { ph.remove(); console.error(e); alert(`Upload failed: ${e.message}`); }
+  }
+  renderImageGrid(fieldKey, imageRegistry[fieldKey]); input.value = '';
+}
+
+function renderImageGrid(fieldKey, imgs) {
+  const grid = document.getElementById('grid-' + fieldKey); if (!grid) return; grid.innerHTML = '';
+  imgs.forEach((img, i) => {
+    const t = document.createElement('div'); t.className = 'img-thumb'; t.style = 'flex-direction:column;height:auto;aspect-ratio:unset;';
+    const isImg = img.isImage || (img.url || '').startsWith('data:image');
+    const preview = isImg ? `<img src="${img.url}" alt="" style="width:100%;height:100%;object-fit:cover;">` : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:.3rem;padding:.5rem;"><span style="font-size:2rem;">${fileIcon(img)}</span><span style="font-family:'IBM Plex Mono',monospace;font-size:.5rem;color:var(--muted);text-align:center;word-break:break-all;">${esc(img.name||'file')}</span></div>`;
+    t.innerHTML = `<div style="position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:4px 4px 0 0;background:var(--pale);">${preview}<button class="img-del" onclick="deleteImage('${fieldKey}',${i})">✕</button></div><div class="img-caption-row"><input type="text" placeholder="Caption…" value="${esc(img.caption||'')}" oninput="updateCaption('${fieldKey}',${i},this.value)"></div>`;
+    grid.appendChild(t);
+  });
+  const cnt = document.getElementById('count-' + fieldKey); if (cnt) cnt.textContent = imgs.length + ' file(s)';
+}
+
+async function updateCaption(fieldKey, idx, val) {
+  const img = imageRegistry[fieldKey]?.[idx]; if (!img) return; img.caption = val;
+  if (img.id) { const { db, doc, setDoc } = window._fb; await setDoc(doc(db, FILES_COLL, img.id), { caption: val }, { merge: true }); }
+}
+
+async function deleteImage(fieldKey, idx) {
+  if (!confirm('Remove this file?')) return;
+  const img = imageRegistry[fieldKey]?.[idx];
+  if (img?.id) { const { db, doc, deleteDoc } = window._fb; try { await deleteDoc(doc(db, FILES_COLL, img.id)); } catch (e) { } }
+  imageRegistry[fieldKey].splice(idx, 1); renderImageGrid(fieldKey, imageRegistry[fieldKey]);
+}
+
+// ── SKETCH GALLERY ─────────────────────────────────────
+async function handleSketchUpload(input) {
+  if (!input.files.length || !currentGroup) return;
+  const MAX = 30;
+  if (sketchRegistry.length >= MAX) { alert('Maximum of 30 sketches reached.'); return; }
+  const remaining = MAX - sketchRegistry.length;
+  const files = Array.from(input.files).slice(0, remaining);
+  const grid = document.getElementById('sketch-grid');
+  for (const file of files) {
+    const ph = document.createElement('div'); ph.className = 'sketch-uploading-card'; ph.textContent = 'Saving…'; grid.appendChild(ph);
+    try {
+      const id = await saveFileToFirestore(file, '__sketches');
+      const { db, doc, getDoc } = window._fb;
+      const snap = await getDoc(doc(db, FILES_COLL, id)); const data = snap.data();
+      sketchRegistry.push({ id, url: data.b64, name: data.name, type: data.type, title: '', author: '', isImage: (data.type || '').startsWith('image/'), savedAt: data.savedAt });
+      ph.remove();
+    } catch (e) { ph.remove(); console.error(e); alert(`Sketch upload failed: ${e.message}`); }
+  }
+  renderSketchGrid(); input.value = '';
+}
+
+function renderSketchGrid() {
+  const grid = document.getElementById('sketch-grid'); if (!grid) return; grid.innerHTML = '';
+  sketchRegistry.forEach((sk, i) => {
+    const card = document.createElement('div'); card.className = 'sketch-card';
+    const isImg = sk.isImage || (sk.url || '').startsWith('data:image');
+    const preview = isImg ? `<img src="${sk.url}" alt="sketch ${i+1}">` : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:.4rem;padding:.5rem;background:var(--pale);"><span style="font-size:2rem;">${fileIcon(sk)}</span></div>`;
+    card.innerHTML = `<div class="sketch-img-wrap">${preview}</div><div class="sketch-meta"><input type="text" placeholder="Title / description…" value="${esc(sk.title||'')}" oninput="updateSketch(${i},'title',this.value)"><input type="text" placeholder="Your name" value="${esc(sk.author||'')}" oninput="updateSketch(${i},'author',this.value)"></div><button class="sketch-del" onclick="deleteSketch(${i})">✕ remove</button>`;
+    grid.appendChild(card);
+  });
+  const cnt = document.getElementById('sketch-count'); if (cnt) cnt.textContent = `${sketchRegistry.length} / 30 items`;
+}
+
+async function updateSketch(idx, field, val) {
+  const sk = sketchRegistry[idx]; if (!sk) return; sk[field] = val;
+  if (sk.id) { const { db, doc, setDoc } = window._fb; await setDoc(doc(db, FILES_COLL, sk.id), { [field]: val }, { merge: true }); }
+}
+async function deleteSketch(idx) {
+  if (!confirm('Remove this sketch?')) return;
+  const sk = sketchRegistry[idx];
+  if (sk?.id) { const { db, doc, deleteDoc } = window._fb; try { await deleteDoc(doc(db, FILES_COLL, sk.id)); } catch (e) { } }
+  sketchRegistry.splice(idx, 1); renderSketchGrid();
+}
+
+function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+
+// ── PDF PRINT ──────────────────────────────────────────
+function exportPDF() {
+  if (!currentGroup) { alert('Load a group first.'); return; }
+  window.print();
+}
+
+// ── PRESENTATION MODAL ─────────────────────────────────
+function openPresModal() { document.getElementById('pres-modal').style.display = 'block'; }
+function closePresModal() { document.getElementById('pres-modal').style.display = 'none'; }
+
+// ── PRESENTATION BUILDER ───────────────────────────────
+function v(id) { return (document.getElementById(id)?.value || '').trim(); }
+function imgsFor(key) { return (imageRegistry[key] || []).filter(i => i.isImage || (i.url || '').startsWith('data:image')); }
+
+function buildAndExportPresentation() {
+  if (!currentGroup) { alert('Load a group first.'); return; }
+  closePresModal();
+  const gn = v('group-name-input');
+  const topic = v('paper-topic') || v('prop-topic');
+  const members = ['member1','member2','member3','member4'].map(id => v(id)).filter(Boolean);
+  const slides = buildSlides(gn, topic, members);
+  const html = buildPresHTML(slides, gn, topic);
+  const win = window.open('', '_blank');
+  if (!win) { alert('Pop-up blocked — please allow pop-ups.'); return; }
+  win.document.write(html);
+  win.document.close();
+}
+
+function buildSlides(gn, topic, members) {
+  const slides = [];
+  const e = s => esc(s);
+  function imgBlock(imgs, maxW) {
+    if (!imgs || !imgs.length) return '';
+    const count = imgs.length;
+    const mw = maxW || (count === 1 ? 220 : count <= 3 ? 170 : 130);
+    const mh = count === 1 ? 160 : count <= 3 ? 130 : 100;
+    return `<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0;">${imgs.map(img=>`<div><img src="${img.url}" style="max-width:${mw}px;max-height:${mh}px;border-radius:5px;border:1.5px solid #DEB8C5;object-fit:contain;display:block;">${img.caption?`<div style="font-size:8px;color:#7A5060;font-style:italic;max-width:${mw}px;margin-top:2px;">${e(img.caption)}</div>`:''}</div>`).join('')}</div>`;
+  }
+  function para(text, by) {
+    if (!text) return '';
+    return `<p style="font-size:11pt;line-height:1.65;margin-bottom:.5rem;color:#1C0A10;">${e(text)}${by?`<span style="font-size:8.5pt;color:#9C2A47;font-style:italic;"> — ${e(by)}</span>`:''}</p>`;
+  }
+  function lbl(text) { return `<div style="font-family:'IBM Plex Mono',monospace;font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;color:#9C2A47;margin:.5rem 0 .2rem;border-bottom:1px solid #DEB8C5;padding-bottom:.15rem;">${text}</div>`; }
+
+  slides.push({
+    title: null, bg: '#6B1A2A',
+    body: `<div style="display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:100%;padding:2rem 2.5rem;">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:9pt;letter-spacing:.2em;text-transform:uppercase;color:#F5D6E0;margin-bottom:.8rem;">Art 104 · Module 07 · Final Paper & Project</div>
+      <div style="font-family:'Source Serif 4',serif;font-size:30pt;font-weight:600;color:white;line-height:1.15;margin-bottom:.8rem;">${e(topic || 'Final Paper & Project')}</div>
+      ${gn ? `<div style="font-family:'IBM Plex Mono',monospace;font-size:11pt;color:#F5D6E0;margin-bottom:.5rem;">${e(gn)}</div>` : ''}
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;">${members.map(m=>`<span style="background:rgba(245,214,224,.2);border:1px solid rgba(245,214,224,.35);border-radius:20px;padding:.2rem .8rem;font-size:9pt;color:#F5D6E0;">${e(m)}</span>`).join('')}</div>
+    </div>`
+  });
+
+  const thesis = v('prop-thesis') || '';
+  const artworkOverview = [v('art-look'), v('art-tech'), v('art-how')].filter(Boolean).join('\n\n');
+  if (thesis || artworkOverview) {
+    slides.push({
+      title: 'Speculative Artwork & Thesis',
+      body: `${thesis ? lbl('Thesis') + para(thesis, v('prop-thesis-who')) : ''}
+      ${lbl('Speculative Artwork')}
+      ${para(v('art-look'), '')}${para(v('art-tech'), '')}${para(v('art-how'), '')}
+      ${imgBlock(imgsFor('spec-final'))}`
+    });
+  }
+
+  const specImgs = imgsFor('spec-final');
+  const artImgs = [...imgsFor('img1'), ...imgsFor('img2'), ...imgsFor('img3')];
+  if (specImgs.length || artImgs.length) {
+    slides.push({
+      title: 'Artwork — Visual Documentation',
+      body: `${specImgs.length ? lbl('Speculative Artwork') + imgBlock(specImgs, 220) : ''}
+      ${artImgs.length ? lbl('Referenced Artworks') + imgBlock(artImgs, 160) : ''}`
+    });
+  }
+
+  [1,2,3].forEach(n => {
+    if (!v(`idea${n}-topic`)) return;
+    slides.push({
+      title: `Idea ${n} — ` + (v(`idea${n}-topic`).substring(0, 55) + (v(`idea${n}-topic`).length > 55 ? '…' : '')),
+      body: `${lbl('The Idea')}${para(v(`idea${n}-topic`))}
+      ${v(`idea${n}-refl`) ? lbl('Personal Reflection — ' + (v(`idea${n}-refl-who`) || '')) + para(v(`idea${n}-refl`)) : ''}
+      ${v(`idea${n}-art-conn`) ? lbl('Artwork Connection') + para(v(`idea${n}-art-conn`)) : ''}
+      ${v(`idea${n}-art-name`) ? lbl('Referenced Artwork — ' + e(v(`idea${n}-art-name`))) + para(v(`idea${n}-art-disc`)) : ''}
+      ${v(`idea${n}-article-cite`) ? lbl('Article') + `<p style="font-size:9.5pt;color:#7A5060;font-style:italic;">${e(v(`idea${n}-article-cite`))}</p>` + para(v(`idea${n}-article-disc`)) : ''}`
+    });
+  });
+
+  const allSketches = sketchRegistry.filter(s => s.isImage || (s.url || '').startsWith('data:image'));
+  const art1 = imgsFor('artifact1'), art2 = imgsFor('artifact2');
+  if (allSketches.length || art1.length || art2.length || v('process-notes')) {
+    const sketchHtml = allSketches.length ? `<div style="display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0;">${allSketches.slice(0, 8).map(sk=>`<div><img src="${sk.url}" style="width:100px;height:75px;object-fit:cover;border-radius:4px;border:1.5px solid #DEB8C5;">${sk.title||sk.author?`<div style="font-size:7px;color:#7A5060;max-width:100px;">${e(sk.title||'')}${sk.author?' — '+e(sk.author):''}</div>`:''}</div>`).join('')}</div>` : '';
+    slides.push({
+      title: 'Process Journey',
+      body: `${allSketches.length ? lbl(`Sketches & Development (${allSketches.length} items)`) + sketchHtml : ''}
+      ${art1.length ? lbl('Artifact #1') + imgBlock(art1, 180) : ''}
+      ${art2.length ? lbl('Artifact #2') + imgBlock(art2, 180) : ''}
+      ${v('process-notes') ? lbl('Process Notes') + `<p style="font-size:9pt;color:#7A5060;font-style:italic;line-height:1.6;white-space:pre-line;">${e(v('process-notes').substring(0, 400))}${v('process-notes').length > 400 ? '…' : ''}</p>` : ''}`
+    });
+  }
+
+  if (v('log1-confusion') || v('log2-confusion')) {
+    slides.push({
+      title: 'Process Logs — Thinking in Public',
+      body: `${v('log1-confusion') ? lbl('Log #1 — ' + (v('log1-who') || '')) + para(v('log1-confusion')) + (v('log1-changed') ? `<p style="font-size:10pt;color:#7A5060;font-style:italic;">Changed: ${e(v('log1-changed').substring(0,150))}</p>` : '') : ''}
+      ${v('log2-confusion') ? lbl('Log #2 — ' + (v('log2-who') || '')) + para(v('log2-confusion')) + (v('log2-changed') ? `<p style="font-size:10pt;color:#7A5060;font-style:italic;">Changed: ${e(v('log2-changed').substring(0,150))}</p>` : '') : ''}`
+    });
+  }
+
+  if (v('conclusion')) slides.push({ title: 'Conclusion', body: para(v('conclusion'), v('conclusion-who')) });
+  if (v('references')) slides.push({ title: 'References', body: `<p style="font-size:9.5pt;line-height:1.8;color:#1C0A10;white-space:pre-line;font-style:italic;">${e(v('references'))}</p>` });
+
+  return slides;
+}
+
+function buildPresHTML(slides, gn, topic) {
+  const css = `
+    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{--maroon:#6B1A2A;--deep:#9C2A47;--mid:#C4567A;--light:#F5D6E0;--pale:#FDF0F3;--border:#DEB8C5;--muted:#7A5060;--ink:#1C0A10;}
+    html,body{height:100%;font-family:'Source Sans 3',sans-serif;background:#1a0a10;color:var(--ink);overflow:hidden;}
+    .toolbar{height:52px;background:#1C0A10;border-bottom:1px solid #3a1a25;display:flex;align-items:center;gap:.5rem;padding:0 1rem;flex-shrink:0;}
+    .tb-brand{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--light);margin-right:.4rem;}
+    .tb-btn{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.08em;padding:.26rem .6rem;border-radius:4px;border:1px solid #4a1a2a;background:#2e0a18;color:#cc8899;cursor:pointer;white-space:nowrap;transition:all .12s;}
+    .tb-btn:hover{background:#3e1a28;color:white;}
+    .tb-btn.primary{background:var(--maroon);color:var(--light);border-color:var(--maroon);}
+    .tb-btn.primary:hover{background:var(--deep);}
+    .slide-counter{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--light);padding:0 .5rem;}
+    .layout{display:flex;height:calc(100vh - 52px);overflow:hidden;}
+    .thumb-strip{width:160px;background:#160810;border-right:1px solid #3a1a25;overflow-y:auto;flex-shrink:0;padding:.5rem .4rem;}
+    .thumb-strip::-webkit-scrollbar{width:3px;}
+    .thumb-strip::-webkit-scrollbar-thumb{background:#4a1a2a;border-radius:2px;}
+    .thumb-item{margin-bottom:.4rem;cursor:pointer;border-radius:5px;overflow:hidden;border:2px solid transparent;transition:all .14s;position:relative;}
+    .thumb-item:hover{border-color:#5a2a3a;}
+    .thumb-item.active{border-color:var(--mid);}
+    .thumb-canvas{width:100%;aspect-ratio:4/3;background:white;border-radius:3px;overflow:hidden;position:relative;}
+    .thumb-num{position:absolute;top:2px;left:3px;background:rgba(0,0,0,.5);color:white;font-family:'IBM Plex Mono',monospace;font-size:6px;padding:1px 4px;border-radius:2px;z-index:2;}
+    .thumb-lbl{font-family:'IBM Plex Mono',monospace;font-size:.5rem;color:#888;text-align:center;padding:.2rem 0 .3rem;}
+    .canvas-area{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:1.5rem;background:#1a0a10;}
+    .canvas-area::-webkit-scrollbar{width:5px;height:5px;}
+    .canvas-area::-webkit-scrollbar-thumb{background:#4a1a2a;border-radius:3px;}
+    .slide-canvas{position:relative;background:white;box-shadow:0 8px 40px rgba(0,0,0,.7);flex-shrink:0;overflow:hidden;}
+    @media print{
+      html,body{overflow:visible!important;background:white!important;height:auto!important;}
+      .toolbar,.thumb-strip{display:none!important;}
+      .layout{display:block!important;height:auto!important;}
+      .canvas-area{padding:0!important;overflow:visible!important;display:block!important;background:white!important;}
+      .slide-canvas{box-shadow:none!important;page-break-after:always;margin:0!important;}
+      @page{size:A4 landscape;margin:0;}
+    }
+  `;
+
+  const slidesJSON = JSON.stringify(slides).replace(/<\/script>/gi, '<\\/script>').replace(/`/g, '\\`');
+
+  const js = `
+const SLIDES = ${slidesJSON};
+const CW = 800, CH = 600;
+let cur = 0;
+window.addEventListener('DOMContentLoaded', () => { renderThumbs(); renderSlide(0); });
+function goTo(idx) {
+  cur = Math.max(0, Math.min(SLIDES.length-1, idx));
+  document.querySelectorAll('.thumb-item').forEach((el,i) => el.classList.toggle('active', i===cur));
+  renderSlide(cur);
+  document.getElementById('slide-counter').textContent = (cur+1)+' / '+SLIDES.length;
+}
+function renderThumbs() {
+  const strip = document.getElementById('thumb-strip'); strip.innerHTML = '';
+  SLIDES.forEach((sl, i) => {
+    const item = document.createElement('div');
+    item.className = 'thumb-item' + (i===cur?' active':'');
+    item.innerHTML = '<div class="thumb-num">'+(i+1)+'</div><div class="thumb-canvas" id="tc-'+i+'" style="background:'+(sl.bg||'#fff')+'"></div><div class="thumb-lbl">Slide '+(i+1)+'</div>';
+    item.addEventListener('click', () => goTo(i));
+    strip.appendChild(item);
+    setTimeout(() => paintThumb(i), 0);
+  });
+  document.getElementById('slide-counter').textContent = '1 / '+SLIDES.length;
+}
+function paintThumb(idx) {
+  const tc = document.getElementById('tc-'+idx); if(!tc) return;
+  const sl = SLIDES[idx];
+  if (sl.bg) tc.style.background = sl.bg;
+  const scale = tc.offsetWidth / CW;
+  const inner = document.createElement('div');
+  inner.style.cssText = 'width:'+CW+'px;height:'+CH+'px;transform:scale('+scale+');transform-origin:0 0;overflow:hidden;pointer-events:none;';
+  inner.innerHTML = buildSlideInner(sl, idx, CW, CH);
+  tc.innerHTML = '';
+  const numBadge = document.createElement('div'); numBadge.className = 'thumb-num'; numBadge.textContent = idx+1;
+  tc.appendChild(numBadge); tc.appendChild(inner);
+}
+function renderSlide(idx) {
+  const area = document.getElementById('canvas-area');
+  const scale = Math.min((area.clientWidth-48)/CW, (area.clientHeight-48)/CH, 1.0);
+  const dW = Math.round(CW*scale), dH = Math.round(CH*scale);
+  const wrap = document.getElementById('canvas-wrap'); wrap.innerHTML = '';
+  const canvas = document.createElement('div'); canvas.className = 'slide-canvas';
+  canvas.style.cssText = 'width:'+dW+'px;height:'+dH+'px;';
+  const inner = document.createElement('div');
+  inner.style.cssText = 'width:'+CW+'px;height:'+CH+'px;transform:scale('+scale+');transform-origin:0 0;overflow:hidden;';
+  inner.innerHTML = buildSlideInner(SLIDES[idx], idx, CW, CH);
+  canvas.appendChild(inner); wrap.appendChild(canvas);
+}
+function buildSlideInner(sl, idx, w, h) {
+  if (!sl.title) return '<div style="width:'+w+'px;height:'+h+'px;background:'+(sl.bg||'#6B1A2A')+';overflow:hidden;">'+sl.body+'</div>';
+  return '<div style="width:'+w+'px;height:'+h+'px;display:flex;flex-direction:column;overflow:hidden;background:white;">'+
+    '<div style="background:#6B1A2A;color:white;padding:12px 22px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">'+
+      '<h2 style="font-family:Source Serif 4,serif;font-size:13pt;font-weight:600;">'+esc(sl.title)+'</h2>'+
+      '<span style="font-family:IBM Plex Mono,monospace;font-size:7pt;color:#F5D6E0;opacity:.7;">Slide '+(idx+1)+'</span>'+
+    '</div>'+
+    '<div style="flex:1;padding:14px 22px;overflow:hidden;font-family:Source Sans 3,sans-serif;">'+sl.body+'</div>'+
+  '</div>';
+}
+function esc(s){ return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowLeft'||e.key==='ArrowUp') goTo(cur-1);
+  if (e.key==='ArrowRight'||e.key==='ArrowDown') goTo(cur+1);
+});
+window.addEventListener('resize', () => renderSlide(cur));
+function printAll() {
+  const area = document.getElementById('canvas-area');
+  const scale = Math.min((area.clientWidth-48)/CW, (area.clientHeight-48)/CH, 1.0);
+  const pw = document.createElement('div'); pw.id='print-wrap'; pw.style.display='none';
+  SLIDES.forEach((sl,i) => {
+    const c = document.createElement('div'); c.className='slide-canvas print-slide';
+    c.style.cssText='width:'+Math.round(CW*scale)+'px;height:'+Math.round(CH*scale)+'px;';
+    const inner = document.createElement('div');
+    inner.style.cssText='width:'+CW+'px;height:'+CH+'px;transform:scale('+scale+');transform-origin:0 0;overflow:hidden;';
+    inner.innerHTML = buildSlideInner(sl,i,CW,CH);
+    c.appendChild(inner); pw.appendChild(c);
+  });
+  document.body.appendChild(pw);
+  const styleEl = document.createElement('style'); styleEl.id='print-override';
+  styleEl.textContent='@media print{#canvas-wrap{display:none!important;}#print-wrap{display:block!important;}.print-slide{page-break-after:always;break-after:page;box-shadow:none!important;margin:0!important;}.print-slide:last-child{page-break-after:avoid;break-after:avoid;}}';
+  document.head.appendChild(styleEl);
+  window.print();
+  setTimeout(() => { const pw2=document.getElementById('print-wrap');if(pw2)pw2.remove();const se=document.getElementById('print-override');if(se)se.remove(); }, 2000);
+}
+  `;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Presentation — ${esc(gn || 'Group')} · ${esc(topic || '')}</title>
+<style>${css}</style>
+</head>
+<body>
+<div class="toolbar">
+  <span class="tb-brand">&#127903; Presentation · ${esc(gn || 'Group'+(currentGroup||''))}</span>
+  <div style="display:flex;align-items:center;gap:.35rem;">
+    <button class="tb-btn" onclick="goTo(cur-1)">&#9664;</button>
+    <span class="slide-counter" id="slide-counter">1 / ${slides.length}</span>
+    <button class="tb-btn" onclick="goTo(cur+1)">&#9654;</button>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:.4rem;">
+    <button class="tb-btn primary" onclick="printAll()">&#128424; Print / PDF</button>
+  </div>
+</div>
+<div class="layout">
+  <div class="thumb-strip" id="thumb-strip"></div>
+  <div class="canvas-area" id="canvas-area"><div id="canvas-wrap"></div></div>
+</div>
+<script>${js}<\/script>
+</body>
+</html>`;
+}
+
+// ── WEBSITE EXPORT ─────────────────────────────────────
+function exportWebsite() {
+  if (!currentGroup) { alert('Load a group first.'); return; }
+  const html = buildWebsiteHTML();
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const gn = v('group-name-input') || ('Group' + currentGroup);
+  const slug = gn.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  a.href = url; a.download = `art104-module07-${slug}.html`;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+}
+
+function buildWebsiteHTML() {
+  const gn = v('group-name-input') || ('Group ' + currentGroup);
+  const topic = v('paper-topic') || v('prop-topic') || 'Final Paper & Project';
+  const members = ['member1','member2','member3','member4'].map(id => v(id)).filter(Boolean);
+  const e = s => String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const nl2br = s => e(s).replace(/\n/g,'<br>');
+
+  function field(label, val, italicize) {
+    if (!val) return '';
+    return `<div class="ws-field"><div class="ws-field-label">${label}</div><div class="ws-field-val${italicize?' ws-italic':''}">${nl2br(val)}</div></div>`;
+  }
+  function attribution(val) {
+    if (!val) return '';
+    return `<div class="ws-attribution">— ${e(val)}</div>`;
+  }
+  function imgGrid(fieldKey) {
+    const imgs = (imageRegistry[fieldKey]||[]).filter(i=>i.isImage||(i.url||'').startsWith('data:image'));
+    if (!imgs.length) return '';
+    return `<div class="ws-img-grid">${imgs.map(img=>`<figure class="ws-figure"><img src="${img.url}" alt="${e(img.caption||'')}" loading="lazy"><figcaption>${e(img.caption||'')}</figcaption></figure>`).join('')}</div>`;
+  }
+  function sketchGridHTML() {
+    const imgs = sketchRegistry.filter(s=>s.isImage||(s.url||'').startsWith('data:image'));
+    if (!imgs.length) return '';
+    return `<div class="ws-img-grid ws-img-grid--small">${imgs.map(sk=>`<figure class="ws-figure"><img src="${sk.url}" alt="${e(sk.title||'sketch')}" loading="lazy"><figcaption>${e(sk.title||'')}${sk.author?' — '+e(sk.author):''}</figcaption></figure>`).join('')}</div>`;
+  }
+  function ideaBlock(n) {
+    const topic_s = v(`idea${n}-topic`); if (!topic_s) return '';
+    const refl = v(`idea${n}-refl`), reflWho = v(`idea${n}-refl-who`);
+    const artConn = v(`idea${n}-art-conn`);
+    const artName = v(`idea${n}-art-name`), artDisc = v(`idea${n}-art-disc`);
+    const artCite = v(`idea${n}-article-cite`), artDiscA = v(`idea${n}-article-disc`);
+    const analysis = v(`idea${n}-analysis`);
+    return `<div class="ws-idea-card">
+      <div class="ws-idea-num">Idea ${n}</div>
+      <div class="ws-idea-topic">${nl2br(topic_s)}</div>
+      ${refl ? `<div class="ws-idea-refl"><div class="ws-idea-refl-label">Personal Reflection</div><div class="ws-italic">${nl2br(refl)}</div>${attribution(reflWho)}</div>` : ''}
+      ${artConn ? `<div class="ws-idea-subsect"><div class="ws-idea-sub-label">Artwork Connection</div><div>${nl2br(artConn)}</div></div>` : ''}
+      ${artName ? `<div class="ws-idea-subsect"><div class="ws-idea-sub-label">Referenced Artwork</div><div class="ws-artwork-cite">${e(artName)}</div>${artDisc?`<div style="margin-top:6px;">${nl2br(artDisc)}</div>`:''}</div>` : ''}
+      ${artCite ? `<div class="ws-idea-subsect"><div class="ws-idea-sub-label">Article</div><div class="ws-artwork-cite">${e(artCite)}</div>${artDiscA?`<div style="margin-top:6px;">${nl2br(artDiscA)}</div>`:''}</div>` : ''}
+      ${analysis ? `<div class="ws-idea-subsect"><div class="ws-idea-sub-label">Analysis</div><div>${nl2br(analysis)}</div></div>` : ''}
+    </div>`;
+  }
+  function chapter(label, id) {
+    return `<div class="ws-chapter"${id?` id="${id}"`:''}><div class="ws-chapter-line"></div><div class="ws-chapter-label">${label}</div><div class="ws-chapter-line ws-chapter-line--r"></div></div>`;
+  }
+
+  const today = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+  const css = `
+    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@300;400;500;600&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{--maroon:#6B1A2A;--deep:#9C2A47;--mid:#C4567A;--light:#F5D6E0;--pale:#FDF0F3;--cream:#FAF7F8;--border:#DEB8C5;--muted:#7A5060;--ink:#1C0A10;}
+    html{scroll-behavior:smooth;font-size:16px;}
+    body{font-family:'Source Sans 3',sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;}
+    .ws-nav{position:sticky;top:0;z-index:100;background:var(--maroon);display:flex;align-items:center;flex-wrap:wrap;}
+    .ws-nav-brand{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--light);padding:.8rem 1.6rem;border-right:1px solid rgba(255,255,255,.12);white-space:nowrap;}
+    .ws-nav-link{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,214,224,.6);padding:.8rem 1rem;text-decoration:none;border-right:1px solid rgba(255,255,255,.06);transition:color .15s,background .15s;white-space:nowrap;}
+    .ws-nav-link:hover{color:white;background:rgba(255,255,255,.08);}
+    .ws-hero{background:var(--maroon);color:white;padding:4.5rem 2.5rem 4rem;position:relative;overflow:hidden;}
+    .ws-hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 28px,rgba(196,86,122,.07) 28px,rgba(196,86,122,.07) 29px),repeating-linear-gradient(90deg,transparent,transparent 28px,rgba(196,86,122,.07) 28px,rgba(196,86,122,.07) 29px);}
+    .ws-hero-inner{max-width:860px;margin:0 auto;position:relative;z-index:1;}
+    .ws-hero-tag{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--light);margin-bottom:.7rem;opacity:.8;}
+    .ws-hero-title{font-family:'Source Serif 4',serif;font-size:clamp(1.9rem,5vw,3.2rem);font-weight:600;line-height:1.1;margin-bottom:1rem;}
+    .ws-hero-members{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem;}
+    .ws-hero-member{background:rgba(245,214,224,.15);border:1px solid rgba(245,214,224,.25);border-radius:20px;padding:.25rem .85rem;font-size:.82rem;color:var(--light);}
+    .ws-hero-date{font-family:'IBM Plex Mono',monospace;font-size:.56rem;color:rgba(245,214,224,.4);margin-top:1.5rem;letter-spacing:.1em;}
+    .ws-page{max-width:860px;margin:0 auto;padding:3rem 2rem 6rem;}
+    .ws-chapter{display:flex;align-items:center;gap:1.2rem;margin:3.5rem 0 1.5rem;}
+    .ws-chapter-line{flex:1;height:2px;background:linear-gradient(to right,var(--maroon),var(--mid));border-radius:2px;}
+    .ws-chapter-line--r{background:linear-gradient(to left,var(--maroon),var(--mid));}
+    .ws-chapter-label{font-family:'IBM Plex Mono',monospace;font-size:.63rem;letter-spacing:.18em;text-transform:uppercase;color:var(--maroon);white-space:nowrap;background:var(--pale);border:1.5px solid var(--border);border-radius:20px;padding:.3rem 1.1rem;}
+    .ws-field{margin-bottom:1.1rem;}
+    .ws-field-label{font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.13em;text-transform:uppercase;color:var(--mid);margin-bottom:.28rem;}
+    .ws-field-val{font-size:.95rem;line-height:1.75;}
+    .ws-italic{font-style:italic;}
+    .ws-attribution{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--deep);margin-top:.35rem;letter-spacing:.06em;}
+    .ws-thesis{background:white;border:1.5px solid var(--border);border-left:4px solid var(--maroon);padding:1.4rem 1.6rem;border-radius:0 8px 8px 0;margin:1rem 0;font-family:'Source Serif 4',serif;font-size:1.05rem;line-height:1.8;color:var(--ink);font-style:italic;}
+    .ws-artwork-card{background:white;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;margin:1rem 0;}
+    .ws-artwork-card-header{background:var(--pale);border-bottom:1px solid var(--border);padding:.75rem 1.2rem;}
+    .ws-artwork-card-header h3{font-family:'Source Serif 4',serif;font-size:1rem;font-weight:600;color:var(--maroon);}
+    .ws-artwork-card-body{padding:1.2rem 1.4rem;}
+    .ws-idea-card{background:white;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;margin:1.2rem 0;position:relative;}
+    .ws-idea-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(to right,var(--maroon),var(--mid));}
+    .ws-idea-num{font-family:'IBM Plex Mono',monospace;font-size:.54rem;letter-spacing:.18em;text-transform:uppercase;color:var(--deep);padding:.9rem 1.2rem .3rem;}
+    .ws-idea-topic{font-family:'Source Serif 4',serif;font-size:1rem;font-weight:600;color:var(--maroon);padding:.5rem 1.2rem .8rem;border-bottom:1px solid var(--pale);}
+    .ws-idea-refl{background:var(--pale);border-bottom:1px solid var(--border);padding:.9rem 1.2rem;}
+    .ws-idea-refl-label{font-family:'IBM Plex Mono',monospace;font-size:.53rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mid);margin-bottom:.35rem;}
+    .ws-idea-subsect{padding:.8rem 1.2rem;border-bottom:1px solid var(--pale);}
+    .ws-idea-subsect:last-child{border-bottom:none;}
+    .ws-idea-sub-label{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem;}
+    .ws-artwork-cite{font-family:'Source Serif 4',serif;font-style:italic;color:var(--deep);font-size:.92rem;}
+    .ws-log{background:white;border:1.5px solid var(--border);border-radius:8px;padding:1.2rem 1.4rem;margin:1rem 0;}
+    .ws-log-header{font-family:'IBM Plex Mono',monospace;font-size:.56rem;letter-spacing:.15em;text-transform:uppercase;color:var(--deep);margin-bottom:.8rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
+    .ws-log-entry{margin-bottom:.9rem;padding-bottom:.9rem;border-bottom:1px solid var(--pale);}
+    .ws-log-entry:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+    .ws-log-entry-label{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin-bottom:.3rem;}
+    .ws-img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;margin:1rem 0;}
+    .ws-img-grid--small{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));}
+    .ws-figure{background:white;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;}
+    .ws-figure img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;}
+    .ws-figure figcaption{font-size:.72rem;color:var(--muted);padding:.45rem .65rem;font-style:italic;line-height:1.4;border-top:1px solid var(--pale);}
+    .ws-figure figcaption:empty{display:none;}
+    .ws-references{font-family:'Source Serif 4',serif;font-size:.9rem;line-height:1.9;white-space:pre-line;color:var(--ink);}
+    .ws-team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.75rem;margin:.6rem 0;}
+    .ws-team-member{background:white;border:1.5px solid var(--border);border-radius:8px;padding:.75rem 1rem;}
+    .ws-team-role{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.13em;text-transform:uppercase;color:var(--mid);margin-bottom:.2rem;}
+    .ws-team-name{font-size:.92rem;font-weight:500;}
+    .ws-due-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.7rem;margin:.6rem 0;}
+    .ws-due-item{background:white;border:1.5px solid var(--border);border-radius:8px;padding:.7rem 1rem;}
+    .ws-due-phase{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mid);margin-bottom:.22rem;}
+    .ws-due-date{font-family:'IBM Plex Mono',monospace;font-size:.82rem;}
+    .ws-due-done{display:inline-block;background:#d0f0e8;border:1px solid #1a8a6e;color:#1a5c40;border-radius:10px;padding:.08rem .5rem;font-size:.56rem;font-family:'IBM Plex Mono',monospace;margin-top:.25rem;}
+    .ws-footer{background:var(--maroon);color:var(--light);text-align:center;padding:2.5rem 1rem;font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.1em;margin-top:4rem;}
+    @media(max-width:600px){.ws-hero{padding:3rem 1.2rem 2.5rem;}.ws-page{padding:2rem 1.1rem 5rem;}.ws-nav-link{display:none;}}
+    @media print{.ws-nav{display:none;}.ws-page{padding:1rem;}.ws-hero{padding:1.5rem;}}
+  `;
+
+  // ── BUILD CONTENT ──
+  const drivLink = v('drive-link');
+  const teamMembers = members.map((m,i)=>`<div class="ws-team-member"><div class="ws-team-role">Member ${i+1}</div><div class="ws-team-name">${e(m)}</div></div>`).join('');
+  const duePhases = [
+    {id:'due-p1',done:'done-p1',label:'P1 · Proposal'},
+    {id:'due-p2',done:'done-p2',label:'P2 · Outline'},
+    {id:'due-p3',done:'done-p3',label:'P3 · Draft'},
+    {id:'due-p4',done:'done-p4',label:'P4 · Final'},
+  ];
+  const dueItems = duePhases.map(d=>{
+    const dv=v(d.id), doneEl=document.getElementById(d.done);
+    if (!dv) return '';
+    const done = doneEl && doneEl.checked;
+    return `<div class="ws-due-item"><div class="ws-due-phase">${d.label}</div><div class="ws-due-date">${e(dv)}</div>${done?`<div class="ws-due-done">&#10003; Complete</div>`:''}</div>`;
+  }).filter(Boolean).join('');
+
+  const propThesis=v('prop-thesis'), propThesisWho=v('prop-thesis-who');
+  const propArtwork=v('prop-artwork'), propArtWho=v('prop-art-who');
+  const propPersonal=v('prop-personal'), propPersonalWho=v('prop-personal-who');
+  const propIdeas=[v('prop-idea1'),v('prop-idea2'),v('prop-idea3')].filter(Boolean);
+  const propImgs=imgGrid('prop-sketch');
+
+  const outlineIntro=v('outline-intro'), outlineArt=v('outline-art');
+  const outlineIdeas=[v('outline-idea1'),v('outline-idea2'),v('outline-idea3')].filter(Boolean);
+  const outlineConclusion=v('outline-conclusion'), outlineRefs=v('outline-refs');
+
+  const draftFull=v('draft-full');
+  const abstract=v('abstract'), abstractWho=v('abstract-who');
+  const intro=v('intro'), introWho=v('intro-who');
+  const artLook=v('art-look'), artTech=v('art-tech'), artHow=v('art-how');
+  const artProcess=v('art-process-note'), artEmbody=v('art-embody');
+  const conclusion=v('conclusion'), conclusionWho=v('conclusion-who');
+  const refs=v('references');
+
+  const art1imgs=imgGrid('img1'), art2imgs=imgGrid('img2'), art3imgs=imgGrid('img3');
+  const img1cap=v('img1-caption'), img2cap=v('img2-caption'), img3cap=v('img3-caption');
+  const specFinalImgs=imgGrid('spec-final');
+
+  const log1who=v('log1-who'), log1conf=v('log1-confusion'), log1changed=v('log1-changed'), log1q=v('log1-question');
+  const log2who=v('log2-who'), log2conf=v('log2-confusion'), log2changed=v('log2-changed'), log2q=v('log2-question');
+  const art1desc=v('artifact1-desc'), art2desc=v('artifact2-desc');
+  const art1imgs2=imgGrid('artifact1'), art2imgs2=imgGrid('artifact2');
+  const processNotes=v('process-notes'), moodboardImgs=imgGrid('moodboard'), moodboardDesc=v('moodboard-desc');
+  const sketches=sketchGridHTML();
+
+  const body = `
+    <div id="about">
+      ${chapter('Team &amp; Setup')}
+      ${teamMembers ? `<div class="ws-team-grid">${teamMembers}</div>` : ''}
+      ${drivLink ? `<div style="margin:.8rem 0;font-size:.88rem;"><span class="ws-field-label" style="display:inline-block;margin-right:.6rem;">Drive Folder</span><a href="${e(drivLink)}" target="_blank" style="color:var(--deep);">${e(drivLink)}</a></div>` : ''}
+      ${dueItems ? `<div class="ws-due-grid">${dueItems}</div>` : ''}
+    </div>
+
+    ${(propThesis||propArtwork||propPersonal||propIdeas.length||propImgs) ? `
+    <div id="proposal">
+      ${chapter('P1 · Proposal')}
+      ${propThesis ? `<div style="margin-bottom:1rem;">${propThesisWho?`<div class="ws-attribution" style="margin-bottom:.3rem;">— ${e(propThesisWho)}</div>`:''}<div class="ws-thesis">${nl2br(propThesis)}</div></div>` : ''}
+      ${propArtwork ? field('Speculative Artwork Concept', propArtwork) + attribution(propArtWho) : ''}
+      ${propPersonal ? `<div class="ws-field"><div class="ws-field-label">Personal Context</div>${propPersonalWho?`<div class="ws-attribution" style="margin-bottom:.3rem;">— ${e(propPersonalWho)}</div>`:''}<div class="ws-italic ws-field-val">${nl2br(propPersonal)}</div></div>` : ''}
+      ${propIdeas.length ? `<div class="ws-field"><div class="ws-field-label">Three Main Ideas</div><ol style="margin-left:1.3rem;font-size:.92rem;line-height:1.9;">${propIdeas.map(i=>`<li>${nl2br(i)}</li>`).join('')}</ol></div>` : ''}
+      ${propImgs ? `<div class="ws-field"><div class="ws-field-label">Sketches</div>${propImgs}</div>` : ''}
+    </div>` : ''}
+
+    ${(outlineIntro||outlineArt||outlineIdeas.length||outlineConclusion) ? `
+    <div>
+      ${chapter('P2 · Outline')}
+      ${field('I. Introduction', outlineIntro)}
+      ${field('II. Artwork Paragraph', outlineArt)}
+      ${outlineIdeas.map((idea,i)=>field(`II. Idea ${i+1}`, idea)).join('')}
+      ${field('III. Conclusion', outlineConclusion)}
+      ${field('Preliminary References', outlineRefs, true)}
+    </div>` : ''}
+
+    ${draftFull ? `
+    <div>
+      ${chapter('P3 · Draft')}
+      <div style="font-size:.95rem;line-height:1.85;white-space:pre-line;">${nl2br(draftFull)}</div>
+    </div>` : ''}
+
+    <div id="body">
+      ${chapter('Final Paper')}
+      ${abstract ? `<div style="margin-bottom:2rem;"><div class="ws-field-label">Abstract</div>${attribution(abstractWho)}<div class="ws-italic" style="font-size:.95rem;line-height:1.85;">${nl2br(abstract)}</div></div>` : ''}
+      ${intro ? `<div style="margin-bottom:1.8rem;"><div class="ws-field-label">Introduction</div>${attribution(introWho)}<div style="font-size:.95rem;line-height:1.85;">${nl2br(intro)}</div></div>` : ''}
+      ${(artLook||artTech||artHow||specFinalImgs) ? `
+        <div class="ws-artwork-card" style="margin:1.5rem 0;">
+          <div class="ws-artwork-card-header"><h3>Speculative Artwork</h3></div>
+          <div class="ws-artwork-card-body">
+            ${artLook?field('Visual &amp; Aesthetic Qualities', artLook):''}
+            ${artTech?field('Technologies', artTech):''}
+            ${artHow?field('How It Works &amp; User Experience', artHow):''}
+            ${artProcess?field('Process Note', artProcess, true):''}
+            ${artEmbody?field('How It Embodies the Three Ideas', artEmbody):''}
+            ${specFinalImgs?`<div style="margin-top:1rem;"><div class="ws-field-label">Final Artwork Documentation</div>${specFinalImgs}</div>`:''}
+          </div>
+        </div>` : ''}
+      ${ideaBlock(1)}${ideaBlock(2)}${ideaBlock(3)}
+      ${conclusion ? `<div style="margin:2rem 0;"><div class="ws-field-label">Conclusion</div>${attribution(conclusionWho)}<div style="font-size:.95rem;line-height:1.85;font-style:italic;border-left:4px solid var(--border);padding-left:1.2rem;">${nl2br(conclusion)}</div></div>` : ''}
+      ${(art1imgs||art2imgs||art3imgs) ? `<div style="margin-top:2rem;"><div class="ws-field-label">Referenced Artworks</div>
+        ${art1imgs ? `<div style="margin-bottom:.3rem;">${img1cap?`<div class="ws-artwork-cite" style="margin-bottom:.5rem;">${e(img1cap)}</div>`:''} ${art1imgs}</div>` : ''}
+        ${art2imgs ? `<div style="margin-bottom:.3rem;">${img2cap?`<div class="ws-artwork-cite" style="margin-bottom:.5rem;">${e(img2cap)}</div>`:''} ${art2imgs}</div>` : ''}
+        ${art3imgs ? `<div style="margin-bottom:.3rem;">${img3cap?`<div class="ws-artwork-cite" style="margin-bottom:.5rem;">${e(img3cap)}</div>`:''} ${art3imgs}</div>` : ''}
+      </div>` : ''}
+    </div>
+
+    <div id="process">
+      ${chapter('Process &amp; Artifacts')}
+      ${(log1conf||log1changed||log1q) ? `<div class="ws-log"><div class="ws-log-header">Process Log #1${log1who?' — '+e(log1who):''}</div>
+        ${log1conf?`<div class="ws-log-entry"><div class="ws-log-entry-label">Moment of confusion</div><div class="ws-italic">${nl2br(log1conf)}</div></div>`:''}
+        ${log1changed?`<div class="ws-log-entry"><div class="ws-log-entry-label">What changed</div>${nl2br(log1changed)}</div>`:''}
+        ${log1q?`<div class="ws-log-entry"><div class="ws-log-entry-label">Open question</div><div class="ws-italic">${nl2br(log1q)}</div></div>`:''}
+      </div>` : ''}
+      ${(log2conf||log2changed||log2q) ? `<div class="ws-log"><div class="ws-log-header">Process Log #2${log2who?' — '+e(log2who):''}</div>
+        ${log2conf?`<div class="ws-log-entry"><div class="ws-log-entry-label">Moment of confusion</div><div class="ws-italic">${nl2br(log2conf)}</div></div>`:''}
+        ${log2changed?`<div class="ws-log-entry"><div class="ws-log-entry-label">What changed</div>${nl2br(log2changed)}</div>`:''}
+        ${log2q?`<div class="ws-log-entry"><div class="ws-log-entry-label">Open question</div><div class="ws-italic">${nl2br(log2q)}</div></div>`:''}
+      </div>` : ''}
+      ${(art1imgs2||art1desc) ? `<div style="margin:1.2rem 0;"><div class="ws-field-label">Artifact #1</div>${art1desc?`<div class="ws-italic" style="font-size:.88rem;margin-bottom:.7rem;">${nl2br(art1desc)}</div>`:''}${art1imgs2}</div>` : ''}
+      ${(art2imgs2||art2desc) ? `<div style="margin:1.2rem 0;"><div class="ws-field-label">Artifact #2</div>${art2desc?`<div class="ws-italic" style="font-size:.88rem;margin-bottom:.7rem;">${nl2br(art2desc)}</div>`:''}${art2imgs2}</div>` : ''}
+      ${sketches ? `<div style="margin:1.5rem 0;"><div class="ws-field-label">Sketch &amp; Development Gallery</div>${sketches}</div>` : ''}
+      ${processNotes ? `<div style="margin:1.2rem 0;"><div class="ws-field-label">Process Notes</div><div style="font-size:.88rem;line-height:1.85;white-space:pre-line;color:var(--muted);background:white;border:1.5px solid var(--border);border-radius:8px;padding:1.1rem 1.3rem;">${nl2br(processNotes)}</div></div>` : ''}
+      ${(moodboardImgs||moodboardDesc) ? `<div style="margin:1.5rem 0;"><div class="ws-field-label">Mood Board &amp; Visual References</div>${moodboardDesc?`<div class="ws-italic" style="font-size:.9rem;margin-bottom:.8rem;">${nl2br(moodboardDesc)}</div>`:''}${moodboardImgs}</div>` : ''}
+    </div>
+
+    ${refs ? `<div id="references">${chapter('References')}<div class="ws-references">${nl2br(refs)}</div></div>` : ''}
+  `;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${e(gn)} — ${e(topic)} · Art 104 Module 07</title>
+<style>${css}</style>
+</head>
+<body>
+<nav class="ws-nav">
+  <div class="ws-nav-brand">Art 104 · Module 07</div>
+  <a class="ws-nav-link" href="#about">Team</a>
+  <a class="ws-nav-link" href="#proposal">Proposal</a>
+  <a class="ws-nav-link" href="#body">Paper</a>
+  <a class="ws-nav-link" href="#process">Process</a>
+  <a class="ws-nav-link" href="#references">References</a>
+</nav>
+<div class="ws-hero">
+  <div class="ws-hero-inner">
+    <div class="ws-hero-tag">Art 104 · Module 07 · Final Paper &amp; Project</div>
+    <h1 class="ws-hero-title">${e(topic)}</h1>
+    ${gn?`<div style="font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(245,214,224,.65);margin-bottom:.4rem;">${e(gn)}</div>`:''}
+    ${members.length?`<div class="ws-hero-members">${members.map(m=>`<span class="ws-hero-member">${e(m)}</span>`).join('')}</div>`:''}
+    <div class="ws-hero-date">Exported ${today}</div>
+  </div>
+</div>
+<div class="ws-page">${body}</div>
+<div class="ws-footer">Art 104 · Module 07 &nbsp;·&nbsp; ${e(gn)} &nbsp;·&nbsp; Exported ${today}</div>
+</body>
+</html>`;
+}
+</script>
+</body>
+</html>
